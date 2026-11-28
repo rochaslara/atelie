@@ -5,8 +5,10 @@ Personal motion-design platform. One page, five tools, switched from the top bar
 - **Typeshift**: kinetic type with Google Fonts and shader effects
 - **Carrossel**: animated image carousels
 - **Dotwash**: halftone loops from patterns, text or images
-- **Loopwash**: seamless gradient loops
-- **Gifpress**: lighter GIFs for decks. Keeps only the start of each clip (frames copied untouched) and shrinks oversized ones; can also export MP4 for PowerPoint
+- **Loopwash**: seamless gradient loops, with brand palette combinations
+
+Every tool can export at a 1080 px long side.
+- **Gifpress**: lighter GIFs for decks. Keeps only the start of each clip (frames copied untouched) and shrinks oversized ones (by long side, up to 1080 px); can also export MP4 for PowerPoint
 
 `index.html` is the finished page. Open it in a browser, or turn on GitHub Pages (Settings → Pages → Deploy from branch `main`, folder `/`).
 

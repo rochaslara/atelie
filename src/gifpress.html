@@ -175,9 +175,10 @@ input[type=range]:disabled{opacity:.45}
     </div>
     <div class="group">
       <h2>Size</h2>
-      <label class="check"><input type="checkbox" id="widthOn"> Shrink GIFs wider than</label>
-      <div class="ctl" id="widthCtl"><div class="ctl-top"><label for="maxW">Max width</label><output id="maxWo"></output></div><input type="range" id="maxW" min="120" max="960" step="2"></div>
-      <p class="hint">Only wider files are resized. Match it to how big the tile will be on the slide: twice its width in pixels is plenty for a projector.</p>
+      <label class="check"><input type="checkbox" id="widthOn"> Shrink GIFs with a long side over</label>
+      <div class="ctl" id="widthCtl"><div class="ctl-top"><label for="maxW">Max long side</label><output id="maxWo"></output></div><input type="range" id="maxW" min="120" max="1080" step="2"></div>
+      <div class="seg" id="sizeSeg" role="group" aria-label="Quick sizes"><button type="button" data-v="242">242 px · deck grid</button><button type="button" data-v="1080">1080 px</button></div>
+      <p class="hint">The long side is the width of a landscape clip or the height of a portrait one. Only larger files are resized, never enlarged. For slide tiles, twice the on-slide size in pixels is plenty for a projector.</p>
     </div>
     <div class="group" id="lossyGroup">
       <h2>Extra compression</h2>
@@ -369,7 +370,8 @@ async function compress(item, onP){
     if (t) { bytes = t; g = parseGif(t); tags.push(['Cut ' + fmtS(item.g.dur) + ' → ' + fmtS(g.dur)]); }
   }
   let tw = g.w, th = g.h;
-  if (widthOn && g.w > S.maxW) { tw = S.maxW; th = Math.max(1, Math.round(g.h * S.maxW / g.w)); }
+  const long = Math.max(g.w, g.h);
+  if (widthOn && long > S.maxW) { tw = Math.max(1, Math.round(g.w * S.maxW / long)); th = Math.max(1, Math.round(g.h * S.maxW / long)); }
   if (fmt === 'mp4') {
     tw = even(tw); th = even(th);
     const blob = await encodeMp4(g, g.frames.length, tw, th, onP);
@@ -377,7 +379,7 @@ async function compress(item, onP){
     tags.push(['MP4 · full colour', true]);
     return { blob, ext:'mp4', w:tw, h:th, n:g.frames.length, dur:g.dur, tags };
   }
-  const resize = tw !== g.w, lossy = S.lossyOn;
+  const resize = tw !== g.w || th !== g.h, lossy = S.lossyOn;
   if (!resize && !lossy) {
     tags.push(['Frames untouched', true]);
     return { blob:new Blob([bytes], { type:'image/gif' }), ext:'gif', w:g.w, h:g.h, n:g.frames.length, dur:g.dur, tags };
@@ -391,7 +393,8 @@ async function compress(item, onP){
   if (resize) tags.push(['Resized ' + g.w + ' → ' + tw + ' px']);
   if (lossy) tags.push(['Lossy · quality ' + S.q]);
   // re-encoding can lose to the original bytes (a small resize, or lossy on a GIF that's already tight): keep the lighter one
-  if (blob.size >= bytes.length) {
+  // (at 1080 the size is the point of the export, so the resized file is always the one delivered)
+  if (blob.size >= bytes.length && !(resize && S.maxW >= 1080)) {
     const kept = tags.filter(t => t[0].startsWith('Cut'));
     kept.push(['Frames untouched', true]);
     return { blob:new Blob([bytes], { type:'image/gif' }), ext:'gif', w:g.w, h:g.h, n, dur:g.dur, tags:kept,
@@ -562,6 +565,7 @@ function syncControls(){
   $('widthOn').checked = S.width[f]; $('maxW').value = S.maxW; $('maxW').disabled = !S.width[f];
   $('widthCtl').classList.toggle('dim', !S.width[f]);
   $('maxWo').textContent = S.maxW + ' px';
+  [...$('sizeSeg').children].forEach(b => b.setAttribute('aria-pressed', String(S.width[f] && +b.dataset.v === S.maxW)));
   $('lossyGroup').hidden = f !== 'gif';
   $('lossyOn').checked = S.lossyOn; $('q').value = S.q; $('q').disabled = !S.lossyOn;
   $('lossyCtl').classList.toggle('dim', !S.lossyOn);
@@ -576,10 +580,11 @@ $('trimS').addEventListener('change', invalidate);
 $('widthOn').addEventListener('change', e => { S.width[S.format] = e.target.checked; persist(); syncControls(); invalidate(); });
 $('maxW').addEventListener('input', e => { S.maxW = +e.target.value; persist(); syncControls(); });
 $('maxW').addEventListener('change', invalidate);
+$('sizeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || busy) return; S.maxW = +b.dataset.v; S.width[S.format] = true; persist(); syncControls(); invalidate(); });
 $('lossyOn').addEventListener('change', e => { S.lossyOn = e.target.checked; persist(); syncControls(); invalidate(); });
 $('q').addEventListener('input', e => { S.q = +e.target.value; persist(); syncControls(); });
 $('q').addEventListener('change', invalidate);
-$('resetBtn').addEventListener('click', () => { if (busy) return; S = JSON.parse(JSON.stringify(DEFAULTS)); persist(); syncControls(); invalidate(); setStatus('Back to the defaults: GIF, first 6 s, shrink wider than 242 px.'); });
+$('resetBtn').addEventListener('click', () => { if (busy) return; S = JSON.parse(JSON.stringify(DEFAULTS)); persist(); syncControls(); invalidate(); setStatus('Back to the defaults: GIF, first 6 s, shrink long side over 242 px.'); });
 $('goBtn').addEventListener('click', run);
 $('clearBtn').addEventListener('click', () => { if (busy) return; while (items.length) remove(items[0].id); setStatus(''); });
 $('zipBtn').addEventListener('click', async () => {
