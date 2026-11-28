@@ -292,7 +292,7 @@ select{width:100%;background:var(--bg);border:1px solid var(--line);border-radiu
     <section class="sec" id="exportSec">
       <h2>Export</h2>
       <div class="seg" data-bind="exp.format" data-options="mp4|MP4,gif|GIF,img|Image"></div>
-      <div class="row two"><label for="eW">Width</label><select id="eW" data-bind="exp.width" data-num></select></div>
+      <div class="row two"><label for="eW">Long side</label><select id="eW" data-bind="exp.long" data-num></select></div>
       <div class="field" data-when="exp.format=mp4|gif"><span class="lbl">Frame rate</span><div class="seg" id="fpsSeg" data-bind="exp.fps" data-num></div></div>
       <div class="field" data-when="exp.format=img"><span class="lbl">Image format</span><div class="seg" data-bind="exp.img" data-options="png|PNG,webp|WebP,jpeg|JPEG"></div></div>
       <div class="row" id="eIqRow" data-when="exp.format=img"><label for="eIq">Image quality</label><input type="range" id="eIq" data-bind="exp.iq" min="40" max="100" step="1"><output data-unit="%"></output></div>
@@ -454,7 +454,7 @@ const DEFAULT={
   card:{shape:'4:5',size:52,radius:3,gap:4,shadow:45,outline:false},
   motion:{sec:2,ease:'smooth',hold:60,tilt:0,reverse:false,crowd:34,hole:0},
   bg:{on:true,type:'solid',c1:'#0a0a0b',c2:'#26283a',angle:135,grain:0,blur:0,dim:20},
-  exp:{format:'mp4',width:1080,fps:30,repeat:1,dither:true,quality:80,img:'png',iq:90},
+  exp:{format:'mp4',long:1080,fps:30,repeat:1,dither:true,quality:80,img:'png',iq:90},
 };
 let S=structuredClone(DEFAULT);
 let images=[], bgImage=null;
@@ -860,8 +860,8 @@ function bindAll(){
   document.querySelectorAll('[data-hex]').forEach(el=>el.addEventListener('change',()=>{let v=el.value.trim();if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v)){set(el.dataset.hex,v.toLowerCase());changed(el.dataset.hex)}else el.value=get(el.dataset.hex)}));
 }
 function changed(path){
-  if(path==='exp.format'){if(S.exp.format!=='img'&&!fpsOptions().includes(S.exp.fps))S.exp.fps=S.exp.format==='gif'?20:30;if(S.exp.format==='gif'&&S.exp.width>1080)S.exp.width=720;buildExportSelects()}
-  if(path==='aspect')sizeView();
+  if(path==='exp.format'){if(S.exp.format!=='img'&&!fpsOptions().includes(S.exp.fps))S.exp.fps=S.exp.format==='gif'?20:30;if(S.exp.format==='gif'&&S.exp.long>1080)S.exp.long=640;buildExportSelects()}
+  if(path==='aspect'){sizeView();buildExportSelects();updateExportInfo()}
   syncControls();persist();queueThumbs();if(frId)drawFramer();
 }
 
@@ -993,12 +993,13 @@ function setPlaying(v){playing=v;$('#playBtn').setAttribute('aria-label',v?'Paus
 
 /* ============================== Export ============================== */
 function fpsOptions(){return S.exp.format==='gif'?[10,15,20,25]:[24,30,60]}
-const IMG_W=[1080,1440,2160,3840];
-function widthOptions(){return S.exp.format==='gif'?[320,480,640,800,1080]:S.exp.format==='img'?IMG_W:[720,1080,1440,2160]}
-function buildExportSelects(){const sel=$('#eW');sel.innerHTML='';widthOptions().forEach(w=>{const o=document.createElement('option');o.value=w;o.textContent=w+' px wide';sel.appendChild(o)});
-  if(!widthOptions().includes(S.exp.width))S.exp.width=S.exp.format==='gif'?640:S.exp.format==='img'?2160:1080;
+const IMG_W=[1080,1350,1440,1920,2160,2880,3840];
+function longOptions(){return S.exp.format==='gif'?[320,480,640,800,1080,1350,1920]:S.exp.format==='img'?IMG_W:[720,1080,1350,1440,1920,2160,2560,3840]}
+function buildExportSelects(){const sel=$('#eW');sel.innerHTML='';
+  if(!longOptions().includes(S.exp.long))S.exp.long=S.exp.format==='gif'?640:S.exp.format==='img'?2160:1080;
+  longOptions().forEach(n=>{const d=expDims(n),o=document.createElement('option');o.value=n;o.textContent=`${n} px · ${d.w}×${d.h}`;sel.appendChild(o)});sel.value=S.exp.long;
   const seg=$('#fpsSeg');seg.dataset.options=fpsOptions().map(f=>`${f}|${f} fps`).join(',');buildSeg(seg)}
-function expDims(){const w=S.exp.width;let h=Math.round(w/ratio(S.aspect));h+=h%2;return{w,h}}
+function expDims(long=S.exp.long){const r=ratio(S.aspect),even=v=>Math.max(2,Math.round(v/2)*2);return r>=1?{w:even(long),h:even(long/r)}:{w:even(long*r),h:even(long)}}
 function updateExportInfo(){
   if(S.exp.format==='img'){const {w,h}=expDims();$('#expInfo').textContent=`${w}×${h} · still frame at the current playhead`;$('#eIqRow').hidden=S.exp.img==='png';
     $('#eIh').textContent=IMGX.hint(S.exp.img)+(S.exp.img==='jpeg'&&!S.bg.on?' Background is off, so it is filled with black.':'');$('#exportTopFmt').textContent=IMGX.label(S.exp.img).toUpperCase();$('#dims').textContent=`${S.aspect} · ${w}×${h}`;return}
@@ -1025,7 +1026,7 @@ async function runExport(){
     const url=URL.createObjectURL(res.blob);$('#ovResult').innerHTML=res.kind!=='video'?`<img src="${url}" alt="Exported preview">`:`<video src="${url}" autoplay loop muted playsinline></video>`;
     $('#ovSave').hidden=false;$('#ovSave').textContent=`Save ${res.ext.toUpperCase()}`;$('#ovCancel').textContent='Close';
     const r=await saveBlob(res.blob,res.filename);
-    if(r==='declined')$('#ovStatus').textContent+=' · save declined, press Save to try again';else if(r==='saved')$('#ovStatus').textContent+=' · saved';else if(r==='large')$('#ovStatus').textContent+=' · too large for this view, try a smaller width';
+    if(r==='declined')$('#ovStatus').textContent+=' · save declined, press Save to try again';else if(r==='saved')$('#ovStatus').textContent+=' · saved';else if(r==='large')$('#ovStatus').textContent+=' · too large for this view, try a smaller size';
   }catch(e){$('#ovTitle').textContent='Export failed';$('#ovStatus').textContent=String(e&&e.message||e);$('#ovCancel').textContent='Close'}
   finally{exporting=false;if(GL)GL.shrink(view.width,view.height)}}
 function stamp(){const d=new Date();const z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}`}

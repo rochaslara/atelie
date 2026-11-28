@@ -429,12 +429,6 @@ const PRESETS = [
    layout:'fill', align:'center', size:22, tracking:-30, leading:1.04, margin:0,
    fx:{a:.55,s:.45,v:.85,w:0}, col:{bg:'#0b0c0e', fg:'#dcedf8', c1:'#7da7d4', c2:'#ffffff'},
    labels:{a:'Travel', s:'Wobble', v:'Invert flicker'}, clabels:{bg:'Background', fg:'Type', c1:'Smear tint'}},
-  {id:'pulse', name:'Pulse', word:'Pulse',
-   desc:'The word melts into a liquid glow, then settles back to clean type.',
-   text:'Pulse', font:'Hanken Grotesk', weight:400, italic:false, upper:false,
-   layout:'block', align:'center', size:24, tracking:-20, leading:1.1, margin:6,
-   fx:{a:.7,s:.4,v:.6,w:0}, col:{bg:'#000000', fg:'#e8e6ec', c1:'#5b4bff', c2:'#ff7ad9'},
-   labels:{a:'Distortion', s:'Noise scale', v:'Glow'}, clabels:{bg:'Background', fg:'Type', c1:'Glow', c2:'Iridescence'}},
   {id:'led', name:'LED', word:'FIELD',
    desc:'Pixelated type lit on vertical LED slats. Blocks flicker on and off.',
    text:'BLOW\nFIELD', font:'Archivo', weight:900, italic:false, upper:true,
@@ -548,7 +542,7 @@ const PRESETS = [
    labels:{a:'Spin', s:'Points', v:'Inner radius', w:'Size'}, clabels:{bg:'Background', fg:'Type', c1:'Burst', c2:'Overlap'},
    el:{path:0, travel:.3, shape:0}, elems:{title:'Burst shape', shape:BURST_SHAPES, pos:true, path:true}},
 ];
-const SHADER_ID = {plain:-1, smear:0, pulse:1, led:2, lens:3, ribbon:4, liquid:4, mask:5, focus:6, blobs:7, burst:8, polka:9, silk:10, horizon:11, spin:11, drum:11, gblob:12, btext:13};
+const SHADER_ID = {plain:-1, smear:0, led:2, lens:3, ribbon:4, liquid:4, mask:5, focus:6, blobs:7, burst:8, polka:9, silk:10, horizon:11, spin:11, drum:11, gblob:12, btext:13};
 
 const FONT_LIST = ['Abril Fatface','Afacad','Albert Sans','Alegreya','Alegreya Sans','Alfa Slab One','Alice','Amatic SC','Anek Latin','Anton','Anybody','Archivo','Archivo Black','Archivo Narrow','Arimo','Arvo','Asap','Assistant','Atkinson Hyperlegible','Azeret Mono','Bagel Fat One','Barlow','Barlow Condensed','Barlow Semi Condensed','Be Vietnam Pro','Bebas Neue','Belleza','Big Shoulders Display','Big Shoulders Stencil Display','Bitter','Bodoni Moda','Bowlby One','Bowlby One SC','Bricolage Grotesque','Bungee','Bungee Shade','Cabin','Cardo','Caveat','Chakra Petch','Chivo','Chivo Mono','Cinzel','Climate Crisis','Comfortaa','Commissioner','Cormorant','Cormorant Garamond','Crimson Pro','Crimson Text','DM Mono','DM Sans','DM Serif Display','DM Serif Text','Darker Grotesque','Dela Gothic One','DotGothic16','EB Garamond','Epilogue','Exo 2','Familjen Grotesk','Figtree','Fira Code','Fira Sans','Fira Sans Condensed','Fjalla One','Fraunces','Funnel Display','Funnel Sans','Gantari','Geist','Geist Mono','Gloock','Golos Text','Gothic A1','Grenze Gotisch','Hanken Grotesk','Heebo','Hind','IBM Plex Mono','IBM Plex Sans','IBM Plex Sans Condensed','IBM Plex Serif','Inconsolata','Instrument Sans','Instrument Serif','Inter','Inter Tight','Italiana','JetBrains Mono','Josefin Sans','Jost','Kanit','Karla','Krona One','Kumbh Sans','Lato','League Gothic','League Spartan','Lexend','Libre Baskerville','Libre Bodoni','Libre Caslon Display','Libre Caslon Text','Libre Franklin','Limelight','Lora','Major Mono Display','Manrope','Marcellus','Martian Mono','Merriweather','Michroma','Monoton','Montserrat','Mulish','Newsreader','Noto Sans','Noto Serif','Noto Serif Display','Nunito','Nunito Sans','Old Standard TT','Onest','Open Sans','Oswald','Outfit','Overpass','Oxanium','Pathway Extreme','Permanent Marker','Petrona','Pixelify Sans','Playfair','Playfair Display','Plus Jakarta Sans','Poiret One','Poppins','Prata','Press Start 2P','PT Sans','PT Serif','Public Sans','Quicksand','Radio Canada','Raleway','Red Hat Display','Red Hat Mono','Reddit Mono','Reddit Sans','Roboto','Roboto Condensed','Roboto Flex','Roboto Mono','Roboto Serif','Roboto Slab','Rozha One','Rubik','Rubik Glitch','Rubik Mono One','Rufina','Saira','Saira Condensed','Schibsted Grotesk','Shippori Mincho','Shrikhand','Silkscreen','Six Caps','Sometype Mono','Sora','Source Code Pro','Source Sans 3','Source Serif 4','Space Grotesk','Space Mono','Spectral','Squada One','Staatliches','Syne','Syne Mono','Tenor Sans','Tilt Warp','Titan One','Titillium Web','Ubuntu','Ultra','Unbounded','Urbanist','VT323','Vollkorn','Wix Madefor Display','Work Sans','Yeseva One','Young Serif','Ysabeau','Zen Old Mincho','Zilla Slab'];
 
@@ -906,24 +900,6 @@ vec3 scene(vec3 BG){
     vec3 b=mix(BG,uFg,inv), f=mix(uFg,BG,inv);
     col=mix(b,f,smoothstep(.04,.96,mb));
     col=mix(col,uC1,4.*mb*(1.-mb)*.65);
-  }
-  else if(uP==1){ // PULSE
-    float env=pow(.5+.5*cos(ph-PI),4.);
-    vec2 q=p*(2.+uS*9.);
-    float n1=lnz(q,.9,1.,0.), n2=lnz(q*2.1,.9,1.,5.3);
-    vec2 w=vec2(n1,n2)*.07*uA*env;
-    float m=txc(uv+w);
-    vec2 us=bc+(uv-bc)*vec2(.86,1.);
-    float g=txl(uv+w*2.,3.5)*.45+txl(uv+w*3.,5.)*.8+txl(us+w*4.,6.5)*1.2+txl(us+w*5.,7.5)*.9;
-    g*=(.12+env*1.7)*(.3+uV*1.1);
-    vec3 gc=mix(uC1,uC2,smoothstep(-.4,.8,n1)*.7);
-    col=BG+gc*g;
-    float iri=smoothstep(.15,.9,env)*(.5+.5*n2);
-    vec3 tc=mix(uFg,mix(uC2,vec3(1.),.35+.3*n1),iri);
-    float sp=.006*env*uA;
-    float mr=txc(uv+w*1.3+vec2(sp,0.)), mbb=txc(uv+w*.7-vec2(sp,0.));
-    col=mix(col,tc,m);
-    col+=vec3(max(mr-m,0.)*uC2.r,0.,max(mbb-m,0.)*uC1.b)*.9*env;
   }
   else if(uP==2){ // LED
     float N=floor(50.+uS*170.);
@@ -2155,13 +2131,30 @@ function showResult(blob, name){
 }
 let toastT; function toast(msg){ const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3200); }
 const slug = () => (S.text.split('\n')[0] || 'type').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'type';
+// Export sizes are named by their long side. The art renders at canvas size and is scaled for the file.
+const longSide = () => Math.max(cv.width, cv.height);
+function outSize(long){
+  const k = long / longSide(), even = v => Math.max(2, Math.round(v/2)*2);
+  return k === 1 ? {w:cv.width, h:cv.height} : {w:even(cv.width*k), h:even(cv.height*k)};
+}
+function sizeOptions(list, selected){
+  return [...new Set(list)].sort((a, b) => b - a).map(n => { const d = outSize(n);
+    return `<option value="${n}"${n === selected ? ' selected' : ''}>${n} px long side · ${d.w}×${d.h}</option>`; }).join('');
+}
+const stillSizes = () => sizeOptions([longSide(), 1080, Math.round(longSide()/2)], longSide());
+function scaledCanvas(long){
+  const {w, h} = outSize(long);
+  if (w === cv.width && h === cv.height) return {w, h, canvas:cv, grab:() => cv};
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+  return {w, h, canvas:c, grab:() => { x.clearRect(0, 0, w, h); x.drawImage(cv, 0, 0, w, h); return c; }};
+}
 function imgPref(){ try { return Object.assign({t:'png', q:90}, JSON.parse(localStorage.getItem('atelie-img-type') || '{}')); } catch (e) { return {t:'png', q:90}; } }
 $('bPng').addEventListener('click', () => {
   const pr = imgPref();
   openModal('Export image', `<div class="stack">
     <div class="row"><div class="lab"><label for="iT">Format</label></div><select id="iT"><option value="png">PNG</option><option value="webp">WebP</option><option value="jpeg">JPEG</option></select></div>
     <div class="row" id="iQr"><div class="lab"><label for="iQ">Quality</label><output id="iQo"></output></div><input type="range" id="iQ" min="40" max="100" step="1" value="${pr.q}"></div>
-    <div class="row"><div class="lab"><label for="iS">Size</label></div><select id="iS"><option value="1">100% · ${cv.width}×${cv.height}</option><option value=".5">50% · ${Math.round(cv.width/2)}×${Math.round(cv.height/2)}</option></select></div>
+    <div class="row"><div class="lab"><label for="iS">Size</label></div><select id="iS">${stillSizes()}</select></div>
     <p class="qhint" id="iH"></p></div>`, 'The frame currently on screen.', exportImage);
   $('iT').value = pr.t;
   const upd = () => { const t = $('iT').value, q = +$('iQ').value; $('iQr').hidden = t === 'png'; $('iQo').textContent = q + '%';
@@ -2170,12 +2163,10 @@ $('bPng').addEventListener('click', () => {
   $('iT').addEventListener('change', upd); $('iQ').addEventListener('input', upd); upd();
 });
 async function exportImage(){
-  const t = $('iT').value, q = +$('iQ').value, sc = +$('iS').value;
+  const t = $('iT').value, q = +$('iQ').value, long = +$('iS').value;
   if (t === 'jpeg') forceOpaque = true;
   try {
-    render(curT); let src = cv;
-    if (sc !== 1) { src = document.createElement('canvas'); src.width = Math.round(cv.width*sc); src.height = Math.round(cv.height*sc);
-      const x = src.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, src.width, src.height); }
+    render(curT); const src = scaledCanvas(long).grab();
     prog_(.6, 'Encoding…');
     const blob = await IMGX.encode(src, t, q);
     await saveFile(blob, `typeshift-${slug()}.${IMGX.ext(t)}`);
@@ -2202,7 +2193,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
 /* ================================================================ GIF */
 $('bGif').addEventListener('click', () => {
   openModal('Export GIF', `<div class="stack">
-    <div class="row"><div class="lab"><label for="gW">Width</label></div><select id="gW"><option value="480">480 px</option><option value="640" selected>640 px</option><option value="800">800 px</option><option value="1080">1080 px (large file)</option></select></div>
+    <div class="row"><div class="lab"><label for="gW">Size</label></div><select id="gW">${sizeOptions([480, 640, 800, 1080, longSide()], 800)}</select></div>
     <div class="row"><div class="lab"><label for="gF">Frame rate</label></div><select id="gF"><option value="15">15 fps</option><option value="20" selected>20 fps</option><option value="25">25 fps</option><option value="30">30 fps</option></select></div>
     <div class="row"><div class="lab"><label for="gQ">Quality</label><output id="gQo"></output></div><input type="range" id="gQ" min="5" max="100" step="5" value="${gifQuality()}"></div>
     <p class="qhint" id="gQh"></p>
@@ -2214,8 +2205,7 @@ $('bGif').addEventListener('click', () => {
 });
 function gifQuality(){ try { const v = +localStorage.getItem('atelie-gifq-type'); return v >= 5 && v <= 100 ? v : 80; } catch (e) { return 80; } }
 async function exportGif(){
-  const gw = +$('gW').value, fps = +$('gF').value, dither = $('gD').getAttribute('aria-pressed') === 'true', q = +$('gQ').value;
-  const gh = Math.round(gw * cv.height / cv.width);
+  const {w:gw, h:gh} = outSize(+$('gW').value), fps = +$('gF').value, dither = $('gD').getAttribute('aria-pressed') === 'true', q = +$('gQ').value;
   const n = Math.max(2, Math.round(S.duration * fps));
   const sc = document.createElement('canvas'); sc.width = gw; sc.height = gh; const sx = sc.getContext('2d', {willReadFrequently:true});
   sx.imageSmoothingQuality = 'high';
@@ -2232,10 +2222,10 @@ $('bMp4').addEventListener('click', () => {
     <div class="row"><div class="lab"><label for="vR">Repeat the loop</label></div><select id="vR"><option value="1">1× · ${S.duration.toFixed(1)} s</option><option value="2">2× · ${(S.duration*2).toFixed(1)} s</option><option value="3" selected>3× · ${(S.duration*3).toFixed(1)} s</option><option value="5">5× · ${(S.duration*5).toFixed(1)} s</option></select></div>
     <div class="row"><div class="lab"><label for="vF">Frame rate</label></div><select id="vF"><option value="24">24 fps</option><option value="30" selected>30 fps</option><option value="60">60 fps</option></select></div>
     <div class="row"><div class="lab"><label for="vFmt">Format</label></div><select id="vFmt"><option value="mp4"${S.trn ? '' : ' selected'}>MP4 video (background kept)</option><option value="seq"${S.trn ? ' selected' : ''}>PNG sequence in a ZIP (keeps transparency)</option></select></div>
-    <div class="row" id="vScRow"><div class="lab"><label for="vSc">PNG size</label></div><select id="vSc"><option value="1" selected>100% · ${cv.width}×${cv.height}</option><option value=".5">50% · ${Math.round(cv.width/2)}×${Math.round(cv.height/2)}</option></select></div></div>`,
+    <div class="row"><div class="lab"><label for="vSc">Size</label></div><select id="vSc">${stillSizes()}</select></div></div>`,
     '', async () => ($('vFmt').value === 'seq' ? exportSeq() : (wc ? exportMp4() : exportRecorder())));
-  const upd = () => { const seq = $('vFmt').value === 'seq'; $('vScRow').hidden = !seq; $('mNote').textContent = seq ? 'One PNG per frame, numbered, ready for After Effects or Premiere. Large loops make large files.' : (S.trn ? 'MP4 can\'t store transparency, so this video keeps the background.' : (wc ? `MP4 (H.264) at ${cv.width}×${cv.height}, rendered frame by frame.` : 'This browser can only record in real time. The file may be WebM, depending on the browser.')); };
-  $('vFmt').addEventListener('change', upd); upd();
+  const upd = () => { const seq = $('vFmt').value === 'seq';  $('mNote').textContent = seq ? 'One PNG per frame, numbered, ready for After Effects or Premiere. Large loops make large files.' : (S.trn ? 'MP4 can\'t store transparency, so this video keeps the background.' : (wc ? `MP4 (H.264) at ${outSize(+$('vSc').value).w}×${outSize(+$('vSc').value).h}, rendered frame by frame.` : 'This browser can only record in real time. The file may be WebM, depending on the browser.')); };
+  $('vFmt').addEventListener('change', upd); $('vSc').addEventListener('change', upd); upd();
 });
 async function pickCodec(w, h, fps){
   for (const codec of ['avc1.640034','avc1.640033','avc1.4d0034','avc1.42e034','avc1.640028']) {
@@ -2244,15 +2234,13 @@ async function pickCodec(w, h, fps){
   return null;
 }
 async function exportSeq(){
-  const fps = +$('vF').value, rep = +$('vR').value, sc = +$('vSc').value;
+  const fps = +$('vF').value, rep = +$('vR').value, out = scaledCanvas(+$('vSc').value);
   const per = Math.round(S.duration*fps), n = per*rep;
-  const w = Math.round(cv.width*sc), h = Math.round(cv.height*sc);
-  const c2 = document.createElement('canvas'); c2.width = w; c2.height = h; const x2 = c2.getContext('2d');
   const zip = new ZipStore(); const base = 'typeshift-' + slug();
   for (let i = 0; i < n; i++) {
     if (cancelled) return;
     render((i % per)/per);
-    let src = cv; if (sc !== 1) { x2.clearRect(0, 0, w, h); x2.drawImage(cv, 0, 0, w, h); src = c2; }
+    const src = out.grab();
     const blob = await new Promise(r => src.toBlob(r, 'image/png'));
     zip.add(`${base}/${base}_${String(i).padStart(4, '0')}.png`, new Uint8Array(await blob.arrayBuffer()));
     prog_((i + 1)/n, `Rendering frame ${i + 1} of ${n}…`);
@@ -2290,7 +2278,7 @@ async function exportMp4(){
   try { await exportMp4Inner(); } finally { forceOpaque = false; }
 }
 async function exportMp4Inner(){
-  const fps = +$('vF').value, rep = +$('vR').value, W = cv.width, H = cv.height;
+  const fps = +$('vF').value, rep = +$('vR').value, out = scaledCanvas(+$('vSc').value), W = out.w, H = out.h;
   const codec = await pickCodec(W, H, fps);
   if (!codec) return exportRecorderInner();
   const per = Math.round(S.duration * fps), n = per * rep;
@@ -2301,7 +2289,7 @@ async function exportMp4Inner(){
   for (let i = 0; i < n; i++) {
     if (cancelled || err) break;
     render((i % per)/per);
-    const vf = new VideoFrame(cv, {timestamp: Math.round(i*1e6/fps), duration: Math.round(1e6/fps)});
+    const vf = new VideoFrame(out.grab(), {timestamp: Math.round(i*1e6/fps), duration: Math.round(1e6/fps)});
     enc.encode(vf, {keyFrame: i % (fps*2) === 0}); vf.close();
     while (enc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 4));
     if (i % 3 === 0) { prog_(i/n, `Rendering frame ${i+1} of ${n}…`); await tick(); }
@@ -2320,12 +2308,13 @@ async function exportRecorderInner(){
   const fps = +$('vF').value, rep = +$('vR').value;
   const mime = ['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
   if (!mime) throw new Error('this browser cannot record video');
-  const rec = new MediaRecorder(cv.captureStream(fps), {mimeType:mime, videoBitsPerSecond:16e6});
+  const out = scaledCanvas(+$('vSc').value); render(0); out.grab();
+  const rec = new MediaRecorder(out.canvas.captureStream(fps), {mimeType:mime, videoBitsPerSecond:16e6});
   const parts = []; rec.ondataavailable = e => e.data.size && parts.push(e.data);
   const done = new Promise(r => rec.onstop = r);
   rec.start();
   const total = S.duration*rep*1000, t0 = performance.now();
-  await new Promise(res => { const f = () => { const el = performance.now() - t0; if (cancelled || el >= total) return res(); render((el/1000/S.duration) % 1); prog_(el/total, 'Recording in real time…'); requestAnimationFrame(f); }; f(); });
+  await new Promise(res => { const f = () => { const el = performance.now() - t0; if (cancelled || el >= total) return res(); render((el/1000/S.duration) % 1); out.grab(); prog_(el/total, 'Recording in real time…'); requestAnimationFrame(f); }; f(); });
   rec.stop(); await done;
   if (cancelled) return;
   await saveFile(new Blob(parts, {type:mime.split(';')[0]}), `typeshift-${slug()}.${mime.includes('mp4') ? 'mp4' : 'webm'}`);
@@ -2378,7 +2367,7 @@ async function removeMy(id){
 }
 function loadMy(it){
   const st = it.state || {};
-  Object.assign(S, st); S.el = Object.assign({}, DEF_EL, st.el || {}); S.textEdited = true;
+  Object.assign(S, st); if (!PRESETS.some(p => p.id === S.preset)) S.preset = 'plain'; S.el = Object.assign({}, DEF_EL, st.el || {}); S.textEdited = true;
   setFormat(); buildDynamic(); dirtyLayout = true; loadFont(); persist(); syncShape(); render(curT); updTime();
   toast('Loaded ' + it.name);
 }
