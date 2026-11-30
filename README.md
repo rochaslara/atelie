@@ -2,7 +2,7 @@
 
 Personal motion-design platform. One page, five tools, switched from the top bar:
 
-- **Typeshift**: kinetic type with Google Fonts and shader effects
+- **Typeshift**: kinetic type with Google Fonts and shader effects, including the frosted-glass Grow lens and the same brand palette combinations as Loopwash
 - **Carrossel**: animated image carousels
 - **Dotwash**: halftone loops from patterns, text or images
 - **Loopwash**: seamless gradient loops, with brand palette combinations

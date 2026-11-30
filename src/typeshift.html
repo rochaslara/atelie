@@ -72,6 +72,15 @@ textarea.cap{min-height:44px}
 .tg{background:var(--ink-2);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;color:var(--mute);font-size:12px}
 .tg[aria-pressed="true"]{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
 .colors{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.combo-label{font-size:12px;color:var(--mute)}
+.combos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.combo{display:flex;flex-direction:column;gap:4px;padding:4px 4px 5px;border:1px solid var(--line);border-radius:9px;background:none;text-align:left;min-width:0;cursor:pointer;color:var(--text)}
+.combo:hover{border-color:var(--mute)}
+.combo i{display:flex;height:22px;border-radius:5px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(127,127,127,.25)}
+.combo i b{flex:1}
+.combo span{font-size:11.5px;color:var(--mute);padding-left:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.combo[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.combo[aria-pressed="true"] span{color:var(--text)}
 .sw{display:flex;align-items:center;gap:8px;background:var(--ink-2);border:1px solid var(--line);border-radius:6px;padding:5px 7px;min-width:0}
 .sw input[type=color]{width:24px;height:24px;border:0;padding:0;background:none;border-radius:4px;cursor:pointer;flex:none}
 .sw input[type=color]::-webkit-color-swatch-wrapper{padding:0}
@@ -298,6 +307,9 @@ main{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0
 
     <section class="grp">
       <h2>Colour</h2>
+      <span class="combo-label" id="comboLabel">Palette combinations</span>
+      <div class="combos" id="combos" role="group" aria-labelledby="comboLabel"></div>
+      <span class="combo-label">Or choose your own</span>
       <div class="colors" id="colors"></div>
     </section>
 
@@ -406,7 +418,7 @@ function applyLook(L){
   Object.assign(S.el, {lw: GS_STYLE_IDX[L.style] || 1, ncol: Math.max(2, cols.length), lspd: L.cycles || 1, lsc: L.scale ?? 1, angle: L.angle ?? 90,
     posX: .5 + (L.cx || 0)*mn/W, posY: .5 - (L.cy || 0)*mn/H, lsoft: L.soft ?? .5, lcnt: L.elements ?? 5, lwarp: L.warp ?? 0, lmir: L.mirror === false ? 0 : 1,
     ribs: L.ribs || 0, refr: L.refract ?? .5});
-  S.grain = L.grain ?? S.grain;
+  S.grain = L.grain ?? S.grain; S.combo = null;
   buildDynamic(); persist(); if (!playing) render(curT); toast('Background: ' + L.name);
 }
 const LW_STYLES = ['Polka spots','Linear','Radial','Conic','Fluid','Waves','Blobs','Arcs','Orbit','Fractal (fluted)'];
@@ -414,7 +426,7 @@ const GB_MODES = ['Two-tone: type changes colour inside the shapes','Knock-out w
 const GMODES = ['Knock-out where it\'s bright','Gradient inside the type','Opposite colour of the gradient','My type colour','Difference (invert)'];
 const BG_TYPES = ['Horizon light bands','Gradient bands','Two-colour stripes','Checkerboard','Dots','Marble','Light bars'];
 const TYPE_MODES = ['Complementary (follows the colours)','My type colour','Inverted','Tonal (darker shade of the scene)'];
-const DEF_EL = {posX:.5, posY:.5, path:1, shape:0, travel:.6, count:4, angle:-30, amp:.5, freq:.4, spread:.5, twist:.4, seed:0, mode:0, spd:1, spin:0, szvar:.6, hue:1, tmode:0, mirror:1, bgt:0, mot:0, axis:0, curv:.7, lw:0, ncol:3, lsc:1, lsoft:.5, lwarp:.2, lmir:1, ribs:0, refr:.5, glt:1, gm:0, lspd:1, lcnt:5, sfill:2, gbm:0, thr:.45, tsoft:.08, inv:0, form:0, bsz:.55, wob:.5, swirl:.6, lop:.92, drops:4, tfront:1, inf:1, grow:1, gspd:1, bstyle:1, btc:1, bts:.8, bsway:.35, bshadow:.35, bsoft:.4, bglow:.7, bglsz:.45, bgpulse:.3, bsmode:0, bsat:.2, bsdur:.12, bsstag:.06, bsret:0};
+const DEF_EL = {posX:.5, posY:.5, path:1, shape:0, travel:.6, count:4, angle:-30, amp:.5, freq:.4, spread:.5, twist:.4, seed:0, mode:0, spd:1, spin:0, szvar:.6, hue:1, tmode:0, mirror:1, bgt:0, mot:0, axis:0, curv:.7, lw:0, ncol:3, lsc:1, lsoft:.5, lwarp:.2, lmir:1, ribs:0, refr:.5, glt:1, gm:0, lspd:1, lcnt:5, sfill:2, gbm:0, thr:.45, tsoft:.08, inv:0, form:0, bsz:.55, wob:.5, swirl:.6, lop:.92, drops:4, tfront:1, inf:1, grow:1, gspd:1, gstyle:0, disc:1, bstyle:1, btc:1, bts:.8, bsway:.35, bshadow:.35, bsoft:.4, bglow:.7, bglsz:.45, bgpulse:.3, bsmode:0, bsat:.2, bsdur:.12, bsstag:.06, bsret:0};
 const CURVE = {count:[1,8,'Ribbons'], curve:true};
 const PRESETS = [
   {id:'plain', name:'Plain', word:'Aa',
@@ -436,12 +448,12 @@ const PRESETS = [
    fx:{a:.45,s:.5,v:.5,w:0}, col:{bg:'#050203', fg:'#ffffff', c1:'#ff1446', c2:'#ffffff'},
    labels:{a:'Dropout', s:'Stripe density', v:'Bloom'}, clabels:{bg:'Background', c1:'LED'}},
   {id:'lens', name:'Lens', word:'grow',
-   desc:'A glass element slides across the word with refraction and colour fringes. Pick its shape, drag it on the artwork, and inflate it as far as you like, or let it inflate endlessly.',
-   text:'grow', font:'Inter Tight', weight:400, italic:false, upper:false,
-   layout:'block', align:'center', size:33, tracking:-45, leading:1.1, margin:0,
-   fx:{a:.6,s:.45,v:.6,w:0}, col:{bg:'#ececee', fg:'#0a0a0a', c1:'#ffffff', c2:'#ffffff'},
-   labels:{a:'Refraction', s:'Size', v:'Chromatic split'}, clabels:{bg:'Background', fg:'Type'},
-   el:{path:1, travel:.6, shape:0}, elems:{title:'Glass element', shape:LENS_SHAPES, pos:true, path:true, inflate:true}},
+   desc:'A frosted glass disc glides off a colour disc and back, blurring and bending the disc and type behind it. Pick its shape, drag it on the artwork, or switch to the classic clear lens.',
+   text:'grow', font:'Inter Tight', weight:500, italic:false, upper:false,
+   layout:'block', align:'center', size:24, tracking:-45, leading:1.1, margin:0, duration:5,
+   fx:{a:.6,s:.52,v:.15,w:.5}, col:{bg:'#0a1235', fg:'#fffaf1', c1:'#2a75d3', c2:'#8ab5ec'},
+   labels:{a:'Refraction', s:'Size', v:'Chromatic split', w:'Frost'}, clabels:{bg:'Background', fg:'Type', c1:'Disc start', c2:'Disc end'},
+   el:{path:6, travel:.6, shape:0, gstyle:1, disc:1, grow:0}, elems:{title:'Glass element', shape:LENS_SHAPES, pos:true, path:true, inflate:true, glass:true}},
   {id:'ribbon', name:'Ribbon', word:'Pa',
    desc:'Clear glass ribbons twist across the type, bending it at their rims. Switch Form to add a marbled liquid blob.',
    text:'Perfume', font:'Playfair Display', weight:600, italic:true, upper:false,
@@ -554,9 +566,59 @@ function presetState(p){
     a:p.fx.a, s:p.fx.s, v:p.fx.v, w:p.fx.w, speed:1, grain:p.grain ?? 0,
     bg:p.col.bg, fg:p.col.fg, c1:p.col.c1, c2:p.col.c2, c3:p.col.c3 || '#ffc300', c4:p.col.c4 || '#2a40c4', c5:p.col.c5 || '#ffffff', el:Object.assign({}, DEF_EL, p.el || {})};
 }
+/* ---- palette combinations: same eight as Loopwash, with a readable role for every colour slot.
+   colors = swatch and gradient stops. bg/fg = background and type. a/b = accents. disc = Lens disc.
+   shape = [shape colour, type on shape]. spin = [background, band, band] behind type in fg.
+   sky = [base, light bands, wedges] for Horizon. led = [screen, light]. inside = [type outside, type inside] for Blob Studio. */
+const NAVY = '#0e1b4a', CER = '#2a75d3', HOR = '#d0e7f7', VAN = '#fffaf1', C80 = '#5591dc', C60 = '#7face5', C40 = '#aac8ed';
+const COMBOS = [
+  {name:'Camazuleno night', led:[NAVY,HOR], colors:[NAVY,CER,HOR], bg:NAVY, fg:VAN, a:CER, b:HOR, disc:[CER,C60], shape:[HOR,NAVY], spin:[NAVY,'#1b468f',CER], sky:[CER,HOR,NAVY], inside:[VAN,NAVY], blobs:[CER,HOR,C60,VAN]},
+  {name:'Baunilha ink', led:[NAVY,VAN], colors:[VAN,CER,NAVY], bg:VAN, fg:NAVY, a:CER, b:C40, disc:[C60,HOR], shape:[CER,VAN], spin:[VAN,HOR,C40], sky:[C40,VAN,CER], inside:[NAVY,VAN], blobs:[CER,NAVY,C40,HOR]},
+  {name:'Full palette', led:[NAVY,C60], colors:[NAVY,CER,HOR,VAN], bg:HOR, fg:NAVY, a:CER, b:VAN, disc:[C60,VAN], shape:[NAVY,VAN], spin:[HOR,VAN,C40], sky:[C60,VAN,CER], inside:[VAN,NAVY], blobs:[NAVY,CER,VAN,C60]},
+  {name:'Hortênsia air', led:[CER,HOR], colors:[VAN,HOR,CER], bg:VAN, fg:CER, a:HOR, b:C40, disc:[HOR,'#e8f3fb'], shape:[CER,VAN], spin:[VAN,HOR,'#e8f3fb'], sky:[HOR,VAN,C60], inside:[CER,VAN], blobs:[HOR,CER,C40,C60]},
+  {name:'Cerúleo tints', led:[CER,C40], colors:[C40,C60,CER], bg:CER, fg:VAN, a:C60, b:C40, disc:[C80,C60], shape:[VAN,CER], spin:[CER,C80,'#3f83d7'], sky:[C80,C40,CER], inside:[NAVY,VAN], blobs:[C60,C40,HOR,C80]},
+  {name:'Deep blue', led:[NAVY,CER], colors:[NAVY,CER], bg:NAVY, fg:C60, a:CER, b:C80, disc:['#1b468f',CER], shape:[CER,VAN], spin:[NAVY,'#152c69','#1b468f'], sky:['#1b468f',CER,NAVY], inside:[C60,VAN], blobs:[CER,C80,'#1b468f',C60], discFg:VAN},
+  {name:'Soft morning', led:[NAVY,C40], colors:[VAN,HOR,C40], bg:VAN, fg:CER, a:HOR, b:C40, disc:[HOR,'#e8f3fb'], shape:[C40,NAVY], spin:[VAN,HOR,'#e8f3fb'], sky:[HOR,VAN,C40], inside:[CER,NAVY], blobs:[HOR,C40,C60,'#e8f3fb']},
+  {name:'Cerúleo to light', led:[CER,VAN], colors:[CER,HOR,VAN], bg:CER, fg:VAN, a:HOR, b:C60, disc:[NAVY,C80], shape:[VAN,CER], spin:[CER,C80,'#3f83d7'], sky:[CER,HOR,NAVY], inside:[VAN,NAVY], blobs:[HOR,VAN,C60,NAVY]},
+];
+function applyCombo(k){
+  const id = S.preset, grad = id === 'gblob' || (id === 'polka' && S.el.lw > 0);
+  S.bg = k.bg; S.fg = k.fg; S.c1 = k.a; S.c2 = k.b;
+  if (grad) {
+    const g = k.colors; [S.bg, S.c1, S.c2, S.c3, S.c4] = [0,1,2,3,4].map(i => g[Math.min(i, g.length - 1)]);
+    S.el.ncol = g.length;
+    S.fg = k.inside[0]; S.c5 = k.inside[1];
+    // where fg is the flat background behind gradient-filled type, use a colour that stands apart from the gradient
+    if ((id === 'gblob' && S.el.gbm === 2) || (id === 'polka' && S.el.gm === 1)) S.fg = g.includes(NAVY) && !g.includes(VAN) ? VAN : NAVY;
+  }
+  else if (id === 'lens' && S.el.gstyle === 1) { [S.c1, S.c2] = k.disc; if (k.discFg) S.fg = k.discFg; }
+  else if (id === 'led') [S.bg, S.c1] = k.led;   // the LED glow needs a darker screen behind it
+  else if (id === 'silk') { S.c1 = k.bg === CER ? NAVY : CER; S.c2 = k.bg === VAN ? C40 : HOR; }
+  else if (id === 'mask') [S.c1, S.c2] = k.bg === NAVY ? [CER, C60] : k.bg === CER ? [VAN, C40] : [CER, k.colors.includes(NAVY) ? NAVY : C60];
+  else if (id === 'blobs') [S.c1, S.c2] = k.shape;
+  else if (id === 'horizon') { [S.bg, S.c1, S.c2] = k.sky; S.fg = VAN; if (k.sky[0] === HOR || k.sky[0] === C40 || k.sky[0] === C60) S.fg = NAVY; S.el.hue = 0; S.el.tmode = 1; }
+  else if (id === 'spin' || id === 'drum') { [S.bg, S.c1, S.c2] = k.spin; S.el.hue = 0; S.el.tmode = 1; }
+  if (id === 'btext' && Array.isArray(S.bubbles)) S.bubbles.forEach((b, i) => { b.c = k.blobs[i % k.blobs.length]; b.c2 = k.blobs[(i + 1) % k.blobs.length]; });
+  S.combo = k.name;
+  buildDynamic(); persist(); if (!playing) render(curT);
+}
+function buildCombos(){
+  const box = $('combos');
+  COMBOS.forEach(k => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'combo'; b.dataset.k = k.name;
+    b.innerHTML = `<i aria-hidden="true">${k.colors.map(c => `<b style="background:${c}"></b>`).join('')}</i><span>${k.name}</span>`;
+    b.addEventListener('click', () => applyCombo(k));
+    box.appendChild(b);
+  });
+}
+function paintCombos(){ document.querySelectorAll('.combo').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === S.combo))); }
+
 const BUB_DEF = () => JSON.parse(JSON.stringify(PRESETS.find(p => p.id === 'btext').bubbles));
-let S = Object.assign({format:'1080x1350', duration:4, textEdited:false, vpos:.5, trn:0}, DEF_ANIM, presetState(PRESETS.find(p => p.id === 'lens')));
-try { const saved = JSON.parse(localStorage.getItem('typeshift-v2') || 'null'); if (saved && saved.preset && PRESETS.some(p => p.id === saved.preset)) { S = Object.assign(S, saved); S.el = Object.assign({}, DEF_EL, saved.el || {}); } } catch (e) {}
+let S = Object.assign({format:'1080x1350', duration:5, textEdited:false, vpos:.5, trn:0}, DEF_ANIM, presetState(PRESETS.find(p => p.id === 'lens')));
+try { const saved = JSON.parse(localStorage.getItem('typeshift-v2') || 'null'); if (saved && saved.preset && PRESETS.some(p => p.id === saved.preset)) { const oldLens = saved.preset === 'lens' && saved.el && saved.el.gstyle === undefined;
+  const fresh = Object.assign({}, S);
+  S = Object.assign(S, saved); S.el = Object.assign({}, DEF_EL, saved.el || {});
+  if (oldLens) { const keep = saved.textEdited ? {text:saved.text, caption:saved.caption} : {}; Object.assign(S, presetState(PRESETS.find(p => p.id === 'lens')), keep, {duration:fresh.duration}); } } } catch (e) {}
 const P = () => PRESETS.find(p => p.id === S.preset) || PRESETS[0];
 let saveT; function persist(){ clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('typeshift-v2', JSON.stringify(S)); } catch (e) {} }, 300); }
 
@@ -574,7 +636,7 @@ uniform vec3 uBg,uFg,uC1,uC2; uniform sampler2D uTx,uIm,uSh; uniform float uHi; 
 uniform vec2 uLn[16]; uniform int uNl; uniform vec4 uBox;
 uniform vec2 uPos; uniform int uPath,uShape,uMode; uniform float uTr,uCnt,uAng,uAmp,uFrq,uSpr,uTw,uSeed,uSpd,uSpin,uSzv,uHue,uMir,uCurv; uniform int uTm,uBgt,uMot,uAxis,uTrn,uLw,uLcn,uGm; uniform vec3 uLcol[5]; uniform float uLang,uLsc,uLsoft,uLwarp,uLmir,uRibs,uRefr,uGlT,uLspd,uLcnt; uniform int uSfill; uniform vec3 uC5; uniform float uThr,uTs,uInv;
 uniform vec4 uBb[12]; uniform vec3 uBc[12]; uniform int uBn,uBst,uBtc; uniform float uBsh,uBsf; uniform float uBglo[12]; uniform vec3 uBgl;
-uniform int uForm,uGrow; uniform float uBsz,uWob,uSwirl,uLop,uDrops,uTfront,uInf,uGspd;
+uniform int uForm,uGrow,uGst,uDisc; uniform float uBsz,uWob,uSwirl,uLop,uDrops,uTfront,uInf,uGspd;
 in vec2 vUv; out vec4 oc;
 #define TAU 6.283185307
 #define PI 3.14159265
@@ -636,6 +698,35 @@ float gauge(vec2 v,int s,float ph){
   if(s==7) return abs(length(v)-.66)/.34;
   if(s==8){ vec2 w=abs(v)+1e-4; return pow(pow(w.x,.5835)+pow(w.y,.5835),1./.5835); }
   return length(v);
+}
+// ---- frosted glass lens
+vec2 glideP(float T){
+  // offsets in disc radii (y down): rest, lower left, upper right, a small lift, settle
+  const float K[9]=float[9](0.,.06,.16,.34,.45,.63,.73,.92,1.);
+  const vec2 V[9]=vec2[9](vec2(0.),vec2(0.),vec2(-.27,.70),vec2(-.29,.75),vec2(.58,-.39),vec2(.55,-.36),vec2(-.09,-.25),vec2(0.),vec2(0.));
+  for(int i=0;i<8;i++){ if(T>=K[i]&&T<K[i+1]){ float x=(T-K[i])/(K[i+1]-K[i]); return mix(V[i],V[i+1],x*x*(3.-2.*x)); } }
+  return vec2(0.);
+}
+// what sits behind the glass: background, colour disc, type. bd = disc edge blur (disc radii), bt = type blur (frame heights)
+vec3 behindGlass(vec2 q,vec2 dc,float R,float asp,float ph,float bd,float bt,float tilt,vec3 BG){
+  vec2 v=(q-dc)/R;
+  float aa=1.2/(uR.y*R);
+  float m=1.-smoothstep(-max(bd,aa),max(bd,aa),gauge(v,uShape,ph)-1.);
+  float g=clamp(dot(v,normalize(vec2(1.,tilt)))*.5+.5,0.,1.);
+  vec3 c=mix(BG,mix(uC1,uC2,mix(g,g*g*(3.-2.*g),.5)),m*float(uDisc));
+  float a=0.;
+  float bpx=bt*uR.y;
+  if(bpx<.8) a=txc(vec2(q.x/asp,q.y));
+  else {
+    float lod=max(0.,log2(bpx*.4));
+    for(int i=0;i<16;i++){
+      float fi=float(i)+.5; float rr=sqrt(fi/16.)*bt; float an=fi*2.399963;
+      vec2 u=q+rr*vec2(cos(an),sin(an));
+      if(gNoTx<.5) a+=textureLod(uTx,vec2(u.x/asp,u.y),lod).a;
+    }
+    a/=16.;
+  }
+  return mix(c,uFg,a);
 }
 vec3 hrot(vec3 c,float a){
   const mat3 toY=mat3(.299,.596,.211,.587,-.274,-.523,.114,-.322,.312);
@@ -918,8 +1009,9 @@ vec3 scene(vec3 BG){
     col=BG+uC1*br+vec3(1.)*pow(max(br-1.,0.),2.)*.2;
   }
   else if(uP==3){ // LENS
-    vec2 c=pathP(ep,asp,ph);
-    float Rr=(.06+uS*.34)*uInf, fz=1.;
+    float R0=(.06+uS*.34)*(uGst==1?min(1.,asp/.8):1.);
+    vec2 c=uPath==6? ep+glideP(fract(t))*R0*(uTr/.6) : pathP(ep,asp,ph);
+    float Rr=R0*uInf, fz=1.;
     if(uGrow==1) Rr*=.88+.12*sin(2.*ph+1.2);
     else if(uGrow==2){ // inflate endlessly: grows past the frame, dissolves, a new one starts
       float g=fract(uT*uGspd);
@@ -928,7 +1020,41 @@ vec3 scene(vec3 BG){
       fz=smoothstep(0.,.05,g)*(1.-smoothstep(.72,1.,g));
     }
     vec2 d=p-c; float r=gauge(d/Rr,uShape,ph);
-    if(r<1.){
+    if(uGst==1){
+      float px=1./(uR.y*Rr);
+      float light=smoothstep(.55,.8,dot(BG,vec3(.299,.587,.114)));
+      vec3 outside=behindGlass(p,ep,R0,asp,ph,0.,0.,.12,BG);
+      outside*=1.-(.10+.06*light)*fz*exp(-max(r-1.,0.)*16.)*smoothstep(-.4,.9,d.y/Rr);
+      col=outside;
+      if(r<1.+px){
+        float rr=min(r,1.);
+        float bend=pow(rr,5.);
+        float off=smoothstep(0.,.3,length(c-ep)/R0);   // crisp when the two discs line up
+        float bd=uW*.135*(.1+.9*off)*fz;
+        float bt=uW*.024*R0*(.2+.8*off)*fz;
+        vec2 q=c+d*(1.-uA*.075*bend*fz);
+        vec3 in_=behindGlass(q,ep,R0,asp,ph,bd,bt,.42,BG);
+        if(uV>0.&&rr>.7){
+          vec2 sp=d*uV*.045*smoothstep(.7,1.,rr)*fz;
+          in_.r=behindGlass(q+sp,ep,R0,asp,ph,bd,bt,.42,BG).r;
+          in_.b=behindGlass(q-sp,ep,R0,asp,ph,bd,bt,.42,BG).b;
+        }
+        vec2 v=d/Rr; vec2 n=normalize(v+1e-5);
+        vec3 hi=mix(uC2,vec3(1.),.78);
+        float k1=max(dot(n,vec2(.79,-.61)),0.), k2=max(dot(n,vec2(-.68,.73)),0.);
+        in_=mix(in_,mix(uC2,vec3(1.),.45),.05*fz*(1.-light));
+        in_+=hi*.07*smoothstep(0.,1.05,dot(v,vec2(.78,.62)))*fz;
+        in_*=1.-fz*.095*exp(-pow((rr-.83)/.058,2.))*(.2+.8*max(k1,.55*max(dot(n,vec2(-.97,.1)),0.)));
+        in_*=1.-fz*.12*light*smoothstep(.8,1.,rr);
+        float line=exp(-pow((rr-(1.-1.8*px))/(1.5*px),2.));
+        in_=mix(in_,hi,clamp(line*(.14+.75*k2*k2+.6*k1*k1),0.,1.)*fz);
+        float cres=exp(-pow((rr-.944)/.019,2.))*pow(k1,22.)*.95+exp(-pow((rr-.952)/.017,2.))*pow(k2,26.)*.85;
+        cres+=exp(-pow((rr-.93)/.055,2.))*(pow(k1,9.)+pow(k2,11.))*.22;
+        in_=mix(in_,vec3(.93,.98,1.),clamp(cres,0.,1.)*fz);
+        col=mix(outside,in_,(1.-smoothstep(1.-px,1.+px,r))*mix(1.,fz,step(1.5,float(uGrow))));
+      }
+    }
+    else if(r<1.){
       float h=sqrt(1.-r*r); float bend=1.-h;
       float k=uA*1.8*fz; float ca=uV*.22*fz;
       vec3 m3;
@@ -1286,7 +1412,7 @@ const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
 gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
 gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
 gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-const U = {}; ['uR','uT','uP','uA','uS','uV','uW','uSp','uGr','uFr','uBg','uFg','uC1','uC2','uTx','uIm','uHi','uIs','uLn','uNl','uBox','uPos','uPath','uShape','uTr','uCnt','uAng','uAmp','uFrq','uSpr','uTw','uSeed','uMode','uSpd','uSpin','uSzv','uHue','uMir','uTm','uBgt','uMot','uAxis','uCurv','uSh','uTrn','uLw','uLcn','uGm','uLcol','uLang','uLsc','uLsoft','uLwarp','uLmir','uRibs','uRefr','uGlT','uLspd','uLcnt','uSfill','uC5','uThr','uTs','uInv','uForm','uGrow','uBsz','uWob','uSwirl','uLop','uDrops','uTfront','uInf','uGspd','uBb','uBc','uBn','uBst','uBtc','uBsh','uBsf','uBglo','uBgl'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+const U = {}; ['uR','uT','uP','uA','uS','uV','uW','uSp','uGr','uFr','uBg','uFg','uC1','uC2','uTx','uIm','uHi','uIs','uLn','uNl','uBox','uPos','uPath','uShape','uTr','uCnt','uAng','uAmp','uFrq','uSpr','uTw','uSeed','uMode','uSpd','uSpin','uSzv','uHue','uMir','uTm','uBgt','uMot','uAxis','uCurv','uSh','uTrn','uLw','uLcn','uGm','uLcol','uLang','uLsc','uLsoft','uLwarp','uLmir','uRibs','uRefr','uGlT','uLspd','uLcnt','uSfill','uC5','uThr','uTs','uInv','uForm','uGrow','uBsz','uWob','uSwirl','uLop','uDrops','uTfront','uInf','uGspd','uGst','uDisc','uBb','uBc','uBn','uBst','uBtc','uBsh','uBsf','uBglo','uBgl'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
 function mkTex(){ const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0,0,0,0])); return t; }
 const texText = mkTex(), texImg = mkTex(), texShape = mkTex();
 let img = null;
@@ -1607,7 +1733,7 @@ function render(t){
     gl.uniform1f(U.uLang, e.angle*Math.PI/180); gl.uniform1f(U.uLsc, e.lsc); gl.uniform1f(U.uLsoft, e.lsoft); gl.uniform1f(U.uLwarp, e.lwarp);
     gl.uniform1f(U.uLmir, e.lmir); gl.uniform1f(U.uRibs, e.ribs); gl.uniform1f(U.uRefr, e.refr); gl.uniform1f(U.uGlT, e.glt);
     gl.uniform1f(U.uLspd, e.lspd); gl.uniform1f(U.uLcnt, e.lcnt); gl.uniform1i(U.uSfill, e.sfill); gl.uniform3fv(U.uC5, hex(S.c5 || '#ffffff')); }
-  gl.uniform1i(U.uForm, e.form|0); gl.uniform1i(U.uGrow, e.grow|0); gl.uniform1f(U.uBsz, e.bsz); gl.uniform1f(U.uWob, e.wob); gl.uniform1f(U.uSwirl, e.swirl); gl.uniform1f(U.uLop, e.lop); gl.uniform1f(U.uDrops, e.drops); gl.uniform1f(U.uTfront, e.tfront); gl.uniform1f(U.uInf, e.inf); gl.uniform1f(U.uGspd, e.gspd);
+  gl.uniform1i(U.uForm, e.form|0); gl.uniform1i(U.uGrow, e.grow|0); gl.uniform1i(U.uGst, e.gstyle|0); gl.uniform1i(U.uDisc, e.disc|0); gl.uniform1f(U.uBsz, e.bsz); gl.uniform1f(U.uWob, e.wob); gl.uniform1f(U.uSwirl, e.swirl); gl.uniform1f(U.uLop, e.lop); gl.uniform1f(U.uDrops, e.drops); gl.uniform1f(U.uTfront, e.tfront); gl.uniform1f(U.uInf, e.inf); gl.uniform1f(U.uGspd, e.gspd);
   if (S.preset === 'btext') bubbleUniforms(t);
   gl.uniform1i(U.uBgt, e.bgt); gl.uniform1i(U.uMot, e.mot); gl.uniform1i(U.uAxis, e.axis); gl.uniform1f(U.uCurv, e.curv);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texText); gl.uniform1i(U.uTx, 0);
@@ -1723,7 +1849,7 @@ function buildStatic(){
   $('segLayout').addEventListener('click', e => { const v = e.target.dataset.v; if (v) { S.layout = v; changed('layout'); } });
   $('segAlign').addEventListener('click', e => { const v = e.target.dataset.v; if (v) { S.align = v; changed('align'); } });
   $('segOrder').addEventListener('click', e => { const v = e.target.dataset.v; if (v) { S.order = v; changed('order'); } });
-  $('anim').addEventListener('change', e => { S.anim = e.target.value; changed('anim'); });
+  $('anim').addEventListener('change', e => { S.anim = e.target.value; S.autoAnim = null; changed('anim'); });
   $('ease').addEventListener('change', e => { S.ease = e.target.value; changed('ease'); });
   $('format').addEventListener('change', e => { S.format = e.target.value; changed('format'); });
   $('trn').addEventListener('change', e => { S.trn = +e.target.value; changed('trn'); });
@@ -1805,8 +1931,8 @@ function buildBubbleUI(er){
     const fill = () => { r.style.setProperty('--p', ((r.value - .4)/1.4*100) + '%'); pcO.textContent = Math.round(r.value*100) + '%'; }; fill();
     gB.setAttribute('aria-pressed', String(!!b.g)); gB.setAttribute('aria-label', `Select blob ${i+1}`);
     gB.addEventListener('click', () => { b.g = !b.g; if (b.g && !b.c2) b.c2 = '#2f7ff0'; buildDynamic(); redraw(); });
-    const c2 = it.querySelector('#bc2_' + i); if (c2) { c2.value = b.c2 || b.c; c2.addEventListener('input', () => { b.c2 = c2.value; redraw(); }); }
-    c.addEventListener('input', () => { b.c = c.value; redraw(); });
+    const c2 = it.querySelector('#bc2_' + i); if (c2) { c2.value = b.c2 || b.c; c2.addEventListener('input', () => { b.c2 = c2.value; S.combo = null; paintCombos(); redraw(); }); }
+    c.addEventListener('input', () => { b.c = c.value; S.combo = null; paintCombos(); redraw(); });
     ta.addEventListener('input', () => { b.t = ta.value; ta.rows = Math.min(3, Math.max(1, ta.value.split('\n').length)); redraw(); });
     r.addEventListener('input', () => { b.r = +r.value; fill(); redraw(); });
     x.addEventListener('click', () => { S.bubbles.splice(i, 1); buildDynamic(); redraw(); });
@@ -1881,6 +2007,10 @@ function buildDynamic(){
       }
       if (S.el.form !== 1) subh('Glass ribbons');
     }
+    if (ed.glass) {
+      select(er, 'gstyle', 'Glass style', ['Clear lens (classic)','Frosted glass'], EL).querySelector('select').addEventListener('change', () => buildDynamic());
+      if (S.el.gstyle === 1) select(er, 'disc', 'Colour disc', ['Hidden (glass over type only)','Shown behind the type'], EL);
+    }
     if (ed.inflate) {
       select(er, 'grow', 'Inflation', ['Steady','Breathe','Inflate endlessly'], EL).querySelector('select').addEventListener('change', () => buildDynamic());
       if (S.el.grow === 2) slider(er, 'gspd', 'Inflations per loop', 1, 4, 1, v => v + '×', EL);
@@ -1891,7 +2021,7 @@ function buildDynamic(){
       slider(pr, 'posX', (typeof ed.pos === 'string' ? ed.pos : 'Position') + ' X', 0, 1, .005, pct, EL);
       slider(pr, 'posY', 'Y', 0, 1, .005, pct, EL);
     }
-    if (ed.path) { select(er, 'path', 'Motion path', PATHS, EL); slider(er, 'travel', 'Travel distance', 0, 1, .01, pct, EL); }
+    if (ed.path) { select(er, 'path', 'Motion path', ed.glass ? PATHS.concat('Glide off and back') : PATHS, EL); slider(er, 'travel', 'Travel distance', 0, 1, .01, pct, EL); }
     if (ed.motion) {
       er.querySelector('#s_shape').addEventListener('change', () => buildDynamic());
       if (S.el.shape === 10) {
@@ -2005,6 +2135,7 @@ function buildDynamic(){
 
   const ch = $('colors'); ch.innerHTML = '';
   let cl = p.clabels;
+  if (p.id === 'lens' && !S.el.gstyle) cl = {bg:'Background', fg:'Type'};
   if (p.id === 'gblob') { const n = S.el.ncol; cl = {bg:'Colour 1', c1:'Colour 2'}; if (n > 2) cl.c2 = 'Colour 3'; if (n > 3) cl.c3 = 'Colour 4'; if (n > 4) cl.c4 = 'Colour 5'; cl.fg = S.el.gbm === 2 ? 'Flat background' : (S.el.gbm === 0 ? 'Type outside shapes' : 'Type colour'); if (S.el.gbm === 0) cl.c5 = 'Type inside shapes'; }
   else if (p.id === 'polka' && S.el.lw > 0) { const n = S.el.ncol; cl = {bg:'Colour 1', c1:'Colour 2'}; if (n > 2) cl.c2 = 'Colour 3'; if (n > 3) cl.c3 = 'Colour 4'; if (n > 4) cl.c4 = 'Colour 5'; if (S.el.gm !== 0 || true) cl.fg = S.el.gm === 1 ? 'Flat background' : 'Type colour'; }
   ['bg','c1','c2','c3','c4','c5','fg'].forEach(k => {
@@ -2016,12 +2147,12 @@ function buildDynamic(){
     inp.addEventListener('input', () => {
       S[k] = inp.value; code.textContent = inp.value.toUpperCase();
       if (k === 'fg' && P().elems && P().elems.horizon && S.el.tmode !== 1) { S.el.tmode = 1; const sel = $('s_tmode'); if (sel) sel.value = 1; toast('Type colour set to your colour. Switch back under Type colour.'); }
-      changed(k);
+      S.combo = null; paintCombos(); changed(k);
     });
     ch.appendChild(l); sync(); syncers.push(sync);
   });
   $('pdesc').textContent = p.desc;
-  syncAll();
+  syncAll(); paintCombos();
 }
 
 function syncAll(){
@@ -2048,10 +2179,13 @@ function applyPreset(id){
   const p = PRESETS.find(x => x.id === id);
   const keep = S.textEdited ? {text:S.text, caption:S.caption} : null;
   const shapeImg = S.el && S.el.shapeImg;
-  Object.assign(S, presetState(p));
+  Object.assign(S, presetState(p)); S.combo = null;
+  if (p.duration) S.duration = p.duration;
   if (keep) Object.assign(S, keep);
   if (shapeImg) S.el.shapeImg = shapeImg;
-  if (p.anim && S.anim === 'none') S.anim = p.anim;
+  if (S.autoAnim && S.anim === S.autoAnim) { S.anim = 'none'; dirtyText = true; }   // an animation a preset switched on leaves with it
+  S.autoAnim = null;
+  if (p.anim && S.anim === 'none') { S.anim = S.autoAnim = p.anim; dirtyText = true; }
   if (p.bubbles && !(Array.isArray(S.bubbles) && S.bubbles.length)) S.bubbles = BUB_DEF();
   buildDynamic(); dirtyLayout = true; loadFont(); persist(); syncShape();
   if (!playing) render(curT);
@@ -2367,7 +2501,7 @@ async function removeMy(id){
 }
 function loadMy(it){
   const st = it.state || {};
-  Object.assign(S, st); if (!PRESETS.some(p => p.id === S.preset)) S.preset = 'plain'; S.el = Object.assign({}, DEF_EL, st.el || {}); S.textEdited = true;
+  Object.assign(S, st); S.combo = st.combo || null; if (!PRESETS.some(p => p.id === S.preset)) S.preset = 'plain'; S.el = Object.assign({}, DEF_EL, st.el || {}); S.textEdited = true;
   setFormat(); buildDynamic(); dirtyLayout = true; loadFont(); persist(); syncShape(); render(curT); updTime();
   toast('Loaded ' + it.name);
 }
@@ -2413,7 +2547,7 @@ async function initMy(){
 }
 
 /* ================================================================ boot */
-buildStatic(); buildDynamic(); setFormat(); setPlaying(playing); loadFont();
+buildStatic(); buildCombos(); buildDynamic(); setFormat(); setPlaying(playing); loadFont();
 render(curT); updTime(); requestAnimationFrame(loop); initMy(); syncShape();
 window.__ts = {render, S, applyPreset, changed, setT: t => { curT = t; setPlaying(false); render(t); }, bf: t => bubbleFrame(t ?? curT), play: () => setPlaying(true)};
 })();
