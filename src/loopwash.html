@@ -335,12 +335,12 @@ const STYLES = [
   {id:'drift', label:'Drift', ctl:['center','soft','warp'], hint:'Soft ink drops gather in the middle, pull apart and leave the frame. The first color is the background, the last is the core of each drop.', roles:['Background','','','','','Core'], lastRole:true, thumb:0.3, start:{scale:1,soft:0.6,warp:0,cx:0,cy:0,duration:6,cycles:1}},
   {id:'bloom', label:'Bloom', ctl:['center','soft'], hint:'Color closes in from the edges into a soft orb, hollows out and fades to a clean background. The first color is the background.', roles:['Background','','','','','Core'], lastRole:true, thumb:0.93, start:{scale:1,soft:0.55,cx:0,cy:0,duration:4.5,cycles:1}},
   {id:'tide', label:'Tide', ctl:['center','soft'], hint:'A deeper color rises from the bottom like a dome, holds, then melts back. The first color is the resting background, the last is the deepest tone.', roles:['Base','','','','','Deep'], lastRole:true, thumb:0.6, start:{scale:1,soft:0.5,cx:0,cy:0,duration:4.5,cycles:1}},
-  {id:'stack', label:'Stack', ctl:['center','soft','elements'], hint:'Thin outline ellipses stacked like tilted rings. They open up, breathe and fold back together. Elements sets how many. The first color is the background, the rest tint the lines.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.5, start:{scale:1,soft:0.1,elements:3,cx:0,cy:0,duration:5,cycles:1}},
-  {id:'nest', label:'Nest', ctl:['center','soft','elements'], hint:'A big circle holding a chain of smaller ones that stay tangent to it while the whole chain turns. Elements sets how many inner circles. The first color is the background, the rest tint the lines.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.18, start:{scale:1,soft:0.1,elements:3,cx:0,cy:0,duration:6,cycles:1}},
-  {id:'ripple', label:'Ripple', ctl:['center','soft','elements'], hint:'Evenly spaced concentric rings that keep expanding from the center, each one born small and fading out at the edge. Elements sets how many rings.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.3, start:{scale:1,soft:0.1,elements:6,cx:0,cy:0,duration:5,cycles:1}},
+  {id:'stack', label:'Stack', ctl:['center','soft','elements'], hint:'Thin outline ellipses stacked at the bottom rise up through the frame, spread apart, and fold back. Two-coloured: background and line. Elements sets how many.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.5, start:{scale:1,soft:0.1,elements:3,cx:0,cy:0,duration:5,cycles:1}},
+  {id:'nest', label:'Nest', ctl:['center','soft','elements'], hint:'A central circle appears first, then an outer circle expands around it as smaller circles emerge inside. Two-coloured: background and line. Elements sets how many inner circles.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.18, start:{scale:1,soft:0.1,elements:3,cx:0,cy:0,duration:6,cycles:1}},
+  {id:'ripple', label:'Ripple', ctl:['center','soft','elements'], hint:'Concentric rings expand from the center, each born small and fading at the edge. Two-coloured: background and line. Elements sets how many rings.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.3, start:{scale:1,soft:0.1,elements:6,cx:0,cy:0,duration:5,cycles:1}},
   {id:'frost', label:'Frost', ctl:['center','soft'], hint:'Matte spheres and a big frosted glass disc drifting across them. Soft sets how milky the glass is. The first color is the background, the second the main sphere, the last the glass tint.', roles:['Background','Sphere','Sphere','','','Glass'], lastRole:true, thumb:0.25, start:{scale:1,soft:0.5,cx:0,cy:0,duration:8,cycles:1}},
-  {id:'corner', label:'Corner', ctl:['center','soft'], hint:'Two faces of a box meeting at a corner over a floor, with a soft shadow. The corner sways and a light sweeps across. The first color is the shadow, the last the lightest surface.', roles:['Shadow','','','','','Light'], lastRole:true, thumb:0.1, start:{scale:1,soft:0.35,cx:0,cy:0,duration:7,cycles:1}},
-  {id:'ribbon', label:'Ribbon', ctl:['center','soft','elements'], hint:'Translucent frosted ribbons that twist and loop. Where they overlap the color deepens. Elements sets how many ribbons. The first color is the background, the last the deepest overlap.', roles:['Background','','','','','Deep'], lastRole:true, thumb:0.2, start:{scale:1,soft:0.5,elements:4,cx:0,cy:0,duration:8,cycles:1}},
+  {id:'corner', label:'Corner', ctl:['center','soft'], hint:'A static 3D corner with a spotlight that sweeps through the environment, casting light and shadow across the surfaces. The first color is the shadow, the last the lightest surface.', roles:['Shadow','','','','','Light'], lastRole:true, thumb:0.1, start:{scale:1,soft:0.35,cx:0,cy:0,duration:7,cycles:1}},
+  {id:'ribbon', label:'Ribbon', ctl:['center','soft'], hint:'A single translucent ribbon floating and falling in slow motion. Soft sets how frosted the ribbon looks. The first color is the background, the last the ribbon\'s deepest tone.', roles:['Background','','','','','Deep'], lastRole:true, thumb:0.2, start:{scale:1,soft:0.5,cx:0,cy:0,duration:8,cycles:1}},
   {id:'halo', label:'Halo', ctl:['center','soft','elements'], hint:'Soft domes with a glowing rim rise through the frame. The rim fades toward the sides. Elements sets how many domes. The first color is the deep shadow, the last is the rim light.', roles:['Shadow','','','','','Rim light'], lastRole:true, thumb:0.3, start:{scale:1,soft:0.5,elements:3,cx:0,cy:0,duration:6,cycles:1}},
 ];
 const STYLE_IDX = Object.fromEntries(STYLES.map((s,i)=>[s.id,i]));
@@ -372,7 +372,7 @@ const BUILTIN = [
   {name:'Frosted Discs', style:'frost', colors:['#fffaf1','#2a75d3','#aac8ed','#fffaf1'], cycles:1,duration:8,scale:1,cx:0,cy:0,soft:0.5,warp:0,grain:0.03},
   {name:'Night Frost', style:'frost', colors:['#0e1b4a','#2a75d3','#7face5','#d0e7f7'], cycles:1,duration:8,scale:1,cx:0,cy:0,soft:0.5,warp:0,grain:0.03},
   {name:'Blue Corner', style:'corner', colors:['#0e1b4a','#2a75d3','#d0e7f7'], cycles:1,duration:7,scale:1,cx:0,cy:0,soft:0.35,warp:0,grain:0.03},
-  {name:'Frosted Ribbon', style:'ribbon', colors:['#fffaf1','#d0e7f7','#aac8ed','#2a75d3','#0e1b4a'], cycles:1,duration:8,scale:1,cx:0,cy:0,soft:0.5,elements:4,warp:0,grain:0.03},
+  {name:'Frosted Ribbon', style:'ribbon', colors:['#fffaf1','#d0e7f7','#aac8ed','#2a75d3','#0e1b4a'], cycles:1,duration:8,scale:1,cx:0,cy:0,soft:0.5,warp:0,grain:0.03},
   {name:'Blue Halo', style:'halo', colors:['#0e1b4a','#2a75d3','#aac8ed'], cycles:1,duration:6,scale:1,cx:0,cy:0,soft:0.5,elements:3,warp:0,grain:0.03},
 ];
 
@@ -699,61 +699,83 @@ void main(){
     v=mix(v,v*v*(3.-2.*v),0.6);
     c=rampL(v*fall);
   } else if(uStyle==14){
-    // stack: thin ellipses open from a tight stack, breathe and fold back
+    // stack: thin ellipses stacked at bottom rise up, spread apart, and fold back
     float t=fract(uPhase*uCycles); float a=TAU*t;
     float px=1./min(uRes.x,uRes.y);
-    vec2 q=rot(p-uCenter,0.1*sin(a));
+    float hf=0.5*uRes.y/min(uRes.x,uRes.y);
+    vec2 q=p-uCenter;
     float lw=max(0.0014,0.8*px), e=max(1.2*px,0.0008)+uSoft*0.03;
-    float g=0.2*uScale*(0.55+0.45*(0.5-0.5*cos(a)));
-    float ra=0.44*uScale;
+    // rise: starts at bottom, rises to center, falls back
+    float rise=sin(PI*t); rise=rise*rise;
+    float baseY=-hf+0.08*uScale;
+    float cy=baseY+rise*(hf+0.1*uScale);
+    // spread: how far apart the ellipses are vertically
+    float spread=0.025*uScale+rise*0.19*uScale;
+    float ra=0.5*uScale;
+    vec3 lc=uCol[min(1,uN-1)]; // solid line color, no gradient
     c=uCol[0];
     for(int k=0;k<12;k++){
       if(float(k)>=uElems) break;
-      float fk=uElems>1.5?float(k)/(uElems-1.):0.5;
-      float yk=(float(k)-(uElems-1.)*0.5)*g;
-      float rb=ra*(0.3+0.08*sin(a+float(k)*0.8));
+      float yk=cy+(float(k)-(uElems-1.)*0.5)*spread;
+      float rb=ra*(0.22+0.1*rise+0.04*sin(a+float(k)*0.9));
       float d=sdEll(q-vec2(0.,yk),vec2(ra,rb));
-      vec3 lc=rampL(mix(0.7,1.,fk));
       c=mix(c,lc,0.22*uSoft*exp(-abs(d)/(0.015+uSoft*0.06)));
       c=mix(c,lc,lineA(d,lw,e));
     }
   } else if(uStyle==15){
-    // nest: a chain of tangent circles turns inside a big one
+    // nest: central circle appears first, outer circle expands as inner ones emerge
     float t=fract(uPhase*uCycles);
     float px=1./min(uRes.x,uRes.y);
     vec2 q=p-uCenter;
     float lw=max(0.0014,0.8*px), e=max(1.2*px,0.0008)+uSoft*0.03;
-    float R=0.42*uScale; float n=max(uElems,2.); float r=R/n;
-    float ang=0.85+PI*(t-sin(TAU*t)/TAU);
+    float n=max(uElems,2.); float R=0.42*uScale; float r=R/n;
+    // phase 0→0.2: central circle appears
+    // phase 0.2→0.5: outer circle expands, inner circles appear
+    // phase 0.5→0.8: chain rotates
+    // phase 0.8→1.0: everything contracts back
+    float appear=smoothstep(0.,0.15,t);
+    float expand=smoothstep(0.12,0.45,t)*(1.-smoothstep(0.75,0.98,t));
+    float ang=0.85+PI*smoothstep(0.3,0.75,t);
     vec2 dir=vec2(cos(ang),sin(ang));
+    vec3 lc=uCol[min(1,uN-1)]; // solid line color, no gradient
     c=uCol[0];
-    vec3 lc=rampL(1.);
-    float d0=length(q)-R;
-    c=mix(c,lc,0.22*uSoft*exp(-abs(d0)/(0.015+uSoft*0.06)));
-    c=mix(c,lc,lineA(d0,lw,e));
+    // outer circle: expands from center
+    float Rcur=mix(r,R,expand);
+    float d0=length(q)-Rcur;
+    float outerA=smoothstep(0.1,0.3,t)*(1.-smoothstep(0.82,0.98,t));
+    c=mix(c,lc,outerA*0.22*uSoft*exp(-abs(d0)/(0.015+uSoft*0.06)));
+    c=mix(c,lc,outerA*lineA(d0,lw,e));
+    // inner circles: appear one by one
     for(int k=0;k<12;k++){
       if(float(k)>=n) break;
-      vec2 ck=dir*(-R+r*(2.*float(k)+1.));
-      float d=length(q-ck)-r;
-      vec3 lk=rampL(mix(0.75,1.,abs(2.*float(k)/max(n-1.,1.)-1.)));
-      c=mix(c,lk,0.22*uSoft*exp(-abs(d)/(0.015+uSoft*0.06)));
-      c=mix(c,lk,lineA(d,lw,e));
+      float delay=0.08+0.08*float(k);
+      float ia=smoothstep(delay,delay+0.15,t)*(1.-smoothstep(0.78,0.95,t));
+      float rk=r*expand;
+      vec2 ck=dir*(-Rcur+rk*(2.*float(k)+1.));
+      float d=length(q-ck)-rk;
+      c=mix(c,lc,ia*0.22*uSoft*exp(-abs(d)/(0.015+uSoft*0.06)));
+      c=mix(c,lc,ia*lineA(d,lw,e));
     }
+    // central circle: visible throughout
+    float cr=r*mix(0.5,1.,expand);
+    float dc=length(q)-cr;
+    c=mix(c,lc,appear*0.22*uSoft*exp(-abs(dc)/(0.015+uSoft*0.06)));
+    c=mix(c,lc,appear*lineA(dc,lw,e));
   } else if(uStyle==16){
-    // ripple: evenly spaced rings keep expanding; the next one is born at the center
+    // ripple: concentric rings expand from center, born small and fading at the edge
     float t=fract(uPhase*uCycles);
     float px=1./min(uRes.x,uRes.y);
     vec2 q=p-uCenter;
     float lw=max(0.0014,0.8*px), e=max(1.2*px,0.0008)+uSoft*0.03;
     float n=max(uElems,2.);
-    float Rm=0.49*uScale; float gap=Rm/n;
+    float Rm=0.55*uScale; float gap=Rm/n;
     float tt=t-0.5*sin(TAU*t)/TAU;
     float rr=length(q);
     float idx=floor(rr/gap-tt+0.5);
     float u=idx+tt;
     float al=smoothstep(0.,1.,u)*(1.-smoothstep(n,n+1.,u));
     float d=rr-u*gap;
-    vec3 lc=rampL(mix(0.7,1.,clamp(u/n,0.,1.)));
+    vec3 lc=uCol[min(1,uN-1)]; // solid line color, no gradient
     c=uCol[0];
     c=mix(c,lc,al*0.22*uSoft*exp(-abs(d)/(0.015+uSoft*0.06)));
     c=mix(c,lc,al*lineA(d,lw,e));
@@ -780,49 +802,66 @@ void main(){
     g=mix(g,veil,0.55*rim); g.x+=0.04*rim;
     c=mix(base,g,gm);
   } else if(uStyle==18){
-    // corner: two faces meeting over a floor; the corner sways and a light sweeps across
+    // corner: static 3D corner with a light beam sweeping through the environment
     float t=fract(uPhase*uCycles); float a=TAU*t;
     vec2 q=(p-uCenter)/uScale;
     float e=0.002+uSoft*0.02;
-    float xe=0.05*sin(a), y0=0.3+0.03*cos(a), sl=0.5+0.05*sin(a+1.), yb=-0.45;
+    // geometry is nearly static — only a subtle breath
+    float xe=0.01*sin(a*0.5), y0=0.3, sl=0.5, yb=-0.45;
     float slabLine=y0-sl*(q.x-xe);
     float fl=q.x<xe?yb-1.1*(q.x-xe):yb+0.22*(q.x-xe);
     float dx=xe-q.x;
-    float light=exp(-pow((q.x+0.45-0.25*sin(a))/0.35,2.));
-    float vL=0.5+0.2*smoothstep(0.,1.1,dx)-0.16*exp(-max(dx,0.)/0.2)+0.08*smoothstep(-0.3,0.4,q.y)+0.1*light;
+    // sweeping light: moves across the whole scene like a spotlight
+    float lx=1.2*sin(a); // light x position sweeps wide
+    float ly=0.5*cos(a*0.7); // light y drifts
+    float lightW=0.3+0.15*uSoft;
+    float lightMain=exp(-pow((q.x-lx)/lightW,2.)-pow((q.y-ly)/(lightW*2.5),2.));
+    // secondary fill light from opposite side
+    float lightFill=0.15*exp(-pow((q.x+lx*0.6)/(lightW*1.5),2.));
+    float lightAll=lightMain+lightFill;
+    // left wall: base ambient + strong light effect
+    float vL=0.3+0.15*smoothstep(0.,1.1,dx)+0.08*smoothstep(-0.3,0.4,q.y)+0.45*lightAll;
     float low=smoothstep(0.1,-0.35,q.y);
-    float vR=max(0.32-0.26*low+0.05*smoothstep(0.,1.,-dx),0.04);
-    float vS=0.72+0.14*smoothstep(0.,0.9,q.y-slabLine);
+    // right wall: darker, catches light differently
+    float vR=max(0.18-0.14*low+0.35*lightAll,0.04);
+    // slab top
+    float vS=0.55+0.25*lightAll+0.1*smoothstep(0.,0.9,q.y-slabLine);
+    // floor: catches pool of light
     float df=fl-q.y;
     float sm=smoothstep(xe-0.02,xe+0.3,q.x);
-    float vF=mix(0.92-0.16*exp(-max(df,0.)/0.12)+0.05*light, mix(0.22,0.74,smoothstep(0.,0.5,df)), sm);
+    float vF=mix(0.75-0.12*exp(-max(df,0.)/0.12)+0.3*lightAll, mix(0.15,0.55+0.3*lightAll,smoothstep(0.,0.5,df)), sm);
     vF+=(hash(gl_FragCoord.xy)-0.5)*0.012;
     float vW=mix(vL,vR,smoothstep(-e,e,q.x-xe));
     float v=mix(vW,vS,smoothstep(-e,e,q.y-slabLine));
     v=mix(v,vF,smoothstep(-e,e,df));
     c=rampL(clamp(v,0.,1.));
   } else if(uStyle==19){
-    // ribbon: translucent ribbons twist and loop; overlaps deepen the color
+    // ribbon: a single translucent ribbon slowly falling/floating/gravitating
     float t=fract(uPhase*uCycles); float a=TAU*t;
     vec2 q=(p-uCenter)/uScale;
-    vec2 r=rot(q,-0.55);
-    float e=0.03+uSoft*0.1;
-    float dens=0., rim=0.;
-    for(int i=0;i<8;i++){
-      if(float(i)>=uElems) break;
-      float fi=float(i);
-      float yc=(fi-(uElems-1.)*0.5)*0.17+0.23*sin(2.3*r.x+a+fi*1.3)+0.05*sin(4.4*r.x-2.*a+fi*2.7);
-      float w=0.05+0.13*(0.5+0.5*sin(1.7*r.x+a+fi*2.2));
-      float dd=abs(r.y-yc);
-      float m=1.-smoothstep(w-e,w+e,dd);
-      dens+=m*0.3;
-      rim+=m*exp(-pow((dd-w)/0.02,2.));
-    }
-    float gr=smoothstep(-0.3,0.9,-(q.x*0.55+q.y*0.85));
-    float v=(1.-exp(-dens*(0.7+1.5*gr)))*0.92;
-    v=clamp(v-0.1*min(rim,1.)*smoothstep(0.,0.3,v),0.,1.);
-    float vb=0.07*smoothstep(-0.5,0.9,q.x);
-    v=1.-(1.-v)*(1.-vb);
+    float e=0.04+uSoft*0.12;
+    // single ribbon: a wide, sinuous band that drifts and twists
+    // the ribbon's center line undulates like cloth in slow motion
+    float yc=0.15*sin(1.6*q.x+a)+0.1*cos(2.7*q.x-0.7*a+1.2)+0.08*sin(0.9*q.x+1.5*a);
+    // the ribbon falls slowly: vertical drift
+    float fall=0.3*sin(a*0.5)+0.1*cos(a*0.7+0.5);
+    yc+=fall;
+    // ribbon width varies along its length — wider in the middle, tapering at edges
+    float w=0.12+0.08*(0.5+0.5*sin(1.3*q.x+a*0.6))+0.04*cos(2.1*q.x-a);
+    float dd=abs(q.y-yc);
+    float m=1.-smoothstep(w-e,w+e,dd);
+    // translucency: thicker in the middle, fading at edges
+    float depth=smoothstep(w,0.,dd);
+    // subtle twist effect: the ribbon rotates, showing more or less surface
+    float twist=0.5+0.4*sin(1.8*q.x+a*0.8+0.3);
+    float v=m*(0.3+0.5*depth*twist);
+    // frosted edge highlight
+    float edgeDist=abs(dd-w);
+    float edgeGlow=exp(-edgeDist/(0.015+uSoft*0.04))*m*0.3;
+    v+=edgeGlow;
+    // soft background gradient
+    float vb=0.05*smoothstep(-0.6,0.8,q.y);
+    v=clamp(v+vb,0.,1.);
     c=rampL(v);
   } else {
     // halo: soft domes with a glowing rim rise through the frame, one new dome for each one that leaves
