@@ -335,6 +335,13 @@ const STYLES = [
   {id:'drift', label:'Drift', ctl:['center','soft','warp'], hint:'Soft ink drops gather in the middle, pull apart and leave the frame. The first color is the background, the last is the core of each drop.', roles:['Background','','','','','Core'], lastRole:true, thumb:0.3, start:{scale:1,soft:0.6,warp:0,cx:0,cy:0,duration:6,cycles:1}},
   {id:'bloom', label:'Bloom', ctl:['center','soft'], hint:'Color closes in from the edges into a soft orb, hollows out and fades to a clean background. The first color is the background.', roles:['Background','','','','','Core'], lastRole:true, thumb:0.93, start:{scale:1,soft:0.55,cx:0,cy:0,duration:4.5,cycles:1}},
   {id:'tide', label:'Tide', ctl:['center','soft'], hint:'A deeper color rises from the bottom like a dome, holds, then melts back. The first color is the resting background, the last is the deepest tone.', roles:['Base','','','','','Deep'], lastRole:true, thumb:0.6, start:{scale:1,soft:0.5,cx:0,cy:0,duration:4.5,cycles:1}},
+  {id:'stack', label:'Stack', ctl:['center','soft','elements'], hint:'Thin outline ellipses stacked like tilted rings. They open up, breathe and fold back together. Elements sets how many. The first color is the background, the rest tint the lines.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.5, start:{scale:1,soft:0.1,elements:3,cx:0,cy:0,duration:5,cycles:1}},
+  {id:'nest', label:'Nest', ctl:['center','soft','elements'], hint:'A big circle holding a chain of smaller ones that stay tangent to it while the whole chain turns. Elements sets how many inner circles. The first color is the background, the rest tint the lines.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.18, start:{scale:1,soft:0.1,elements:3,cx:0,cy:0,duration:6,cycles:1}},
+  {id:'ripple', label:'Ripple', ctl:['center','soft','elements'], hint:'Evenly spaced concentric rings that keep expanding from the center, each one born small and fading out at the edge. Elements sets how many rings.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.3, start:{scale:1,soft:0.1,elements:6,cx:0,cy:0,duration:5,cycles:1}},
+  {id:'frost', label:'Frost', ctl:['center','soft'], hint:'Matte spheres and a big frosted glass disc drifting across them. Soft sets how milky the glass is. The first color is the background, the second the main sphere, the last the glass tint.', roles:['Background','Sphere','Sphere','','','Glass'], lastRole:true, thumb:0.25, start:{scale:1,soft:0.5,cx:0,cy:0,duration:8,cycles:1}},
+  {id:'corner', label:'Corner', ctl:['center','soft'], hint:'Two faces of a box meeting at a corner over a floor, with a soft shadow. The corner sways and a light sweeps across. The first color is the shadow, the last the lightest surface.', roles:['Shadow','','','','','Light'], lastRole:true, thumb:0.1, start:{scale:1,soft:0.35,cx:0,cy:0,duration:7,cycles:1}},
+  {id:'ribbon', label:'Ribbon', ctl:['center','soft','elements'], hint:'Translucent frosted ribbons that twist and loop. Where they overlap the color deepens. Elements sets how many ribbons. The first color is the background, the last the deepest overlap.', roles:['Background','','','','','Deep'], lastRole:true, thumb:0.2, start:{scale:1,soft:0.5,elements:4,cx:0,cy:0,duration:8,cycles:1}},
+  {id:'halo', label:'Halo', ctl:['center','soft','elements'], hint:'Soft domes with a glowing rim rise through the frame. The rim fades toward the sides. Elements sets how many domes. The first color is the deep shadow, the last is the rim light.', roles:['Shadow','','','','','Rim light'], lastRole:true, thumb:0.3, start:{scale:1,soft:0.5,elements:3,cx:0,cy:0,duration:6,cycles:1}},
 ];
 const STYLE_IDX = Object.fromEntries(STYLES.map((s,i)=>[s.id,i]));
 
@@ -358,6 +365,15 @@ const BUILTIN = [
   {name:'Citrus Drift', style:'linear', colors:['#ffe45c','#ff9f1c','#ff5d8f'], cycles:1,duration:6,scale:1,angle:35,cx:0,cy:0,soft:0.5,elements:5,warp:0.35,grain:0.05,mirror:true},
   {name:'Deep Sea', style:'blobs', colors:['#050b1f','#1a4dff','#00c2d1','#6a2bd9'], cycles:1,duration:12,scale:0.95,angle:0,cx:0,cy:0,soft:0.9,elements:5,warp:0,grain:0.07,mirror:true},
   {name:'Midnight Rings', style:'radial', colors:['#090d2b','#1b2a8c','#6b86ff','#1b2a8c'], cycles:2,duration:8,scale:1,angle:0,cx:0,cy:0,soft:0.5,elements:5,warp:0.2,grain:0.05,mirror:false},
+  {name:'Stacked Rings', style:'stack', colors:['#fffaf1','#0e1b4a','#0e1b4a'], cycles:1,duration:5,scale:1,cx:0,cy:0,soft:0.1,elements:3,warp:0,grain:0.02},
+  {name:'Nested Circles', style:'nest', colors:['#fffaf1','#0e1b4a','#0e1b4a'], cycles:1,duration:6,scale:1,cx:0,cy:0,soft:0.1,elements:3,warp:0,grain:0.02},
+  {name:'Concentric Ripple', style:'ripple', colors:['#fffaf1','#0e1b4a','#0e1b4a'], cycles:1,duration:5,scale:1,cx:0,cy:0,soft:0.1,elements:6,warp:0,grain:0.02},
+  {name:'Night Ripple', style:'ripple', colors:['#0e1b4a','#2a75d3','#d0e7f7'], cycles:1,duration:5,scale:1,cx:0,cy:0,soft:0.35,elements:6,warp:0,grain:0.03},
+  {name:'Frosted Discs', style:'frost', colors:['#fffaf1','#2a75d3','#aac8ed','#fffaf1'], cycles:1,duration:8,scale:1,cx:0,cy:0,soft:0.5,warp:0,grain:0.03},
+  {name:'Night Frost', style:'frost', colors:['#0e1b4a','#2a75d3','#7face5','#d0e7f7'], cycles:1,duration:8,scale:1,cx:0,cy:0,soft:0.5,warp:0,grain:0.03},
+  {name:'Blue Corner', style:'corner', colors:['#0e1b4a','#2a75d3','#d0e7f7'], cycles:1,duration:7,scale:1,cx:0,cy:0,soft:0.35,warp:0,grain:0.03},
+  {name:'Frosted Ribbon', style:'ribbon', colors:['#fffaf1','#d0e7f7','#aac8ed','#2a75d3','#0e1b4a'], cycles:1,duration:8,scale:1,cx:0,cy:0,soft:0.5,elements:4,warp:0,grain:0.03},
+  {name:'Blue Halo', style:'halo', colors:['#0e1b4a','#2a75d3','#aac8ed'], cycles:1,duration:6,scale:1,cx:0,cy:0,soft:0.5,elements:3,warp:0,grain:0.03},
 ];
 
 // Ready-made combinations of the brand palette. Order matters: first color = background, last = core or rim light.
@@ -474,6 +490,24 @@ vec3 oklab2lin(vec3 c){
   return vec3(4.0767416621*l-3.3077115913*m+0.2309699292*s, -1.2684380046*l+2.6097574011*m-0.3413193965*s, -0.0041960863*l-0.7034186147*m+1.7076147010*s);
 }
 vec3 lin2srgb(vec3 c){ c=clamp(c,0.,1.); return mix(12.92*c, 1.055*pow(c,vec3(1./2.4))-0.055, step(0.0031308,c)); }
+float sdEll(vec2 q, vec2 ab){ float k0=length(q/ab); float k1=length(q/(ab*ab)); return k0*(k0-1.)/max(k1,1e-5); }
+float lineA(float d, float w, float e){ return 1.-smoothstep(w,w+e,abs(d)); }
+vec3 frostScene(vec2 q, float e, float fl, float y01, vec2 cA, float rA, vec2 cB, float rB){
+  vec3 c=uCol[0]; c.x*=mix(0.82,1.03,y01);
+  vec3 colA=uCol[1]; vec3 colB=uN>3?uCol[2]:mix(uCol[0],uCol[uN-1],0.35);
+  vec3 L=normalize(vec3(0.45,0.6,0.65));
+  for(int k=0;k<2;k++){
+    vec2 ctr=k==0?cB:cA; float r=k==0?rB:rA; vec3 col=k==0?colB:colA;
+    vec2 d=(q-ctr)/r; float rn=length(d); float en=e/r;
+    float m=1.-smoothstep(1.-en,1.+en,rn);
+    float nz=sqrt(max(1.-rn*rn,0.));
+    float diff=clamp(dot(vec3(d,nz),L),0.,1.);
+    float sh=mix(mix(0.5,1.14,pow(diff,0.85)),0.84,fl);
+    col.x*=sh; col.x+=0.035*pow(1.-nz,3.)*(1.-fl);
+    c=mix(c,col,m);
+  }
+  return c;
+}
 void main(){
   vec2 p=(gl_FragCoord.xy-0.5*uRes)/min(uRes.x,uRes.y);
   float edge; p=glass(p,edge);
@@ -651,7 +685,7 @@ void main(){
     float disc=1.-smoothstep(v.x-soft,v.x+soft,r);
     float hole=v.y*(1.-smoothstep(0.,max(v.x,0.05)*1.02,r));
     c=rampL(clamp(disc*(1.-hole)*v.z,0.,1.));
-  } else {
+  } else if(uStyle==13){
     // tide: a dome of deeper color rises from the bottom and melts back
     float t=fract(uPhase*uCycles);
     vec2 hf=0.5*uRes/min(uRes.x,uRes.y);
@@ -664,6 +698,154 @@ void main(){
     float v=clamp((front-q.y-0.24*xn*xn)/span,0.,1.);
     v=mix(v,v*v*(3.-2.*v),0.6);
     c=rampL(v*fall);
+  } else if(uStyle==14){
+    // stack: thin ellipses open from a tight stack, breathe and fold back
+    float t=fract(uPhase*uCycles); float a=TAU*t;
+    float px=1./min(uRes.x,uRes.y);
+    vec2 q=rot(p-uCenter,0.1*sin(a));
+    float lw=max(0.0014,0.8*px), e=max(1.2*px,0.0008)+uSoft*0.03;
+    float g=0.2*uScale*(0.55+0.45*(0.5-0.5*cos(a)));
+    float ra=0.44*uScale;
+    c=uCol[0];
+    for(int k=0;k<12;k++){
+      if(float(k)>=uElems) break;
+      float fk=uElems>1.5?float(k)/(uElems-1.):0.5;
+      float yk=(float(k)-(uElems-1.)*0.5)*g;
+      float rb=ra*(0.3+0.08*sin(a+float(k)*0.8));
+      float d=sdEll(q-vec2(0.,yk),vec2(ra,rb));
+      vec3 lc=rampL(mix(0.7,1.,fk));
+      c=mix(c,lc,0.22*uSoft*exp(-abs(d)/(0.015+uSoft*0.06)));
+      c=mix(c,lc,lineA(d,lw,e));
+    }
+  } else if(uStyle==15){
+    // nest: a chain of tangent circles turns inside a big one
+    float t=fract(uPhase*uCycles);
+    float px=1./min(uRes.x,uRes.y);
+    vec2 q=p-uCenter;
+    float lw=max(0.0014,0.8*px), e=max(1.2*px,0.0008)+uSoft*0.03;
+    float R=0.42*uScale; float n=max(uElems,2.); float r=R/n;
+    float ang=0.85+PI*(t-sin(TAU*t)/TAU);
+    vec2 dir=vec2(cos(ang),sin(ang));
+    c=uCol[0];
+    vec3 lc=rampL(1.);
+    float d0=length(q)-R;
+    c=mix(c,lc,0.22*uSoft*exp(-abs(d0)/(0.015+uSoft*0.06)));
+    c=mix(c,lc,lineA(d0,lw,e));
+    for(int k=0;k<12;k++){
+      if(float(k)>=n) break;
+      vec2 ck=dir*(-R+r*(2.*float(k)+1.));
+      float d=length(q-ck)-r;
+      vec3 lk=rampL(mix(0.75,1.,abs(2.*float(k)/max(n-1.,1.)-1.)));
+      c=mix(c,lk,0.22*uSoft*exp(-abs(d)/(0.015+uSoft*0.06)));
+      c=mix(c,lk,lineA(d,lw,e));
+    }
+  } else if(uStyle==16){
+    // ripple: evenly spaced rings keep expanding; the next one is born at the center
+    float t=fract(uPhase*uCycles);
+    float px=1./min(uRes.x,uRes.y);
+    vec2 q=p-uCenter;
+    float lw=max(0.0014,0.8*px), e=max(1.2*px,0.0008)+uSoft*0.03;
+    float n=max(uElems,2.);
+    float Rm=0.49*uScale; float gap=Rm/n;
+    float tt=t-0.5*sin(TAU*t)/TAU;
+    float rr=length(q);
+    float idx=floor(rr/gap-tt+0.5);
+    float u=idx+tt;
+    float al=smoothstep(0.,1.,u)*(1.-smoothstep(n,n+1.,u));
+    float d=rr-u*gap;
+    vec3 lc=rampL(mix(0.7,1.,clamp(u/n,0.,1.)));
+    c=uCol[0];
+    c=mix(c,lc,al*0.22*uSoft*exp(-abs(d)/(0.015+uSoft*0.06)));
+    c=mix(c,lc,al*lineA(d,lw,e));
+  } else if(uStyle==17){
+    // frost: matte spheres with a big frosted glass disc drifting over them
+    float t=fract(uPhase*uCycles); float a=TAU*t;
+    float px=1./min(uRes.x,uRes.y);
+    vec2 q=(p-uCenter)/uScale;
+    float y01=gl_FragCoord.y/uRes.y;
+    vec2 gc=vec2(-0.20+0.10*sin(a),0.16+0.05*cos(a)); float gR=0.50;
+    vec2 cA=vec2(0.20+0.05*cos(a),0.02+0.05*sin(a)); float rA=0.34;
+    vec2 cB=vec2(-0.34+0.04*sin(a+1.),-0.36+0.05*cos(a)); float rB=0.30;
+    vec3 base=frostScene(q,0.004+uSoft*0.01,0.,y01,cA,rA,cB,rB);
+    float gd=length(q-gc)/gR;
+    float pe=px/uScale/gR;
+    float gm=1.-smoothstep(1.-1.5*pe,1.+1.5*pe,gd);
+    vec2 qr=gc+(q-gc)*(1.+0.16*pow(clamp(gd,0.,1.),5.));
+    vec3 bl=frostScene(qr,0.02+uSoft*0.12,1.,y01,cA,rA,cB,rB);
+    vec3 veil=uCol[uN-1];
+    vec3 g=mix(bl,veil,0.18+0.2*uSoft);
+    vec2 nd=normalize(q-gc+1e-5);
+    g.x+=0.05*smoothstep(0.7,1.,gd)*(0.5+0.5*dot(nd,vec2(-0.7,0.7)));
+    float rim=exp(-pow((gd-0.995)/(2.*pe+0.004),2.));
+    g=mix(g,veil,0.55*rim); g.x+=0.04*rim;
+    c=mix(base,g,gm);
+  } else if(uStyle==18){
+    // corner: two faces meeting over a floor; the corner sways and a light sweeps across
+    float t=fract(uPhase*uCycles); float a=TAU*t;
+    vec2 q=(p-uCenter)/uScale;
+    float e=0.002+uSoft*0.02;
+    float xe=0.05*sin(a), y0=0.3+0.03*cos(a), sl=0.5+0.05*sin(a+1.), yb=-0.45;
+    float slabLine=y0-sl*(q.x-xe);
+    float fl=q.x<xe?yb-1.1*(q.x-xe):yb+0.22*(q.x-xe);
+    float dx=xe-q.x;
+    float light=exp(-pow((q.x+0.45-0.25*sin(a))/0.35,2.));
+    float vL=0.5+0.2*smoothstep(0.,1.1,dx)-0.16*exp(-max(dx,0.)/0.2)+0.08*smoothstep(-0.3,0.4,q.y)+0.1*light;
+    float low=smoothstep(0.1,-0.35,q.y);
+    float vR=max(0.32-0.26*low+0.05*smoothstep(0.,1.,-dx),0.04);
+    float vS=0.72+0.14*smoothstep(0.,0.9,q.y-slabLine);
+    float df=fl-q.y;
+    float sm=smoothstep(xe-0.02,xe+0.3,q.x);
+    float vF=mix(0.92-0.16*exp(-max(df,0.)/0.12)+0.05*light, mix(0.22,0.74,smoothstep(0.,0.5,df)), sm);
+    vF+=(hash(gl_FragCoord.xy)-0.5)*0.012;
+    float vW=mix(vL,vR,smoothstep(-e,e,q.x-xe));
+    float v=mix(vW,vS,smoothstep(-e,e,q.y-slabLine));
+    v=mix(v,vF,smoothstep(-e,e,df));
+    c=rampL(clamp(v,0.,1.));
+  } else if(uStyle==19){
+    // ribbon: translucent ribbons twist and loop; overlaps deepen the color
+    float t=fract(uPhase*uCycles); float a=TAU*t;
+    vec2 q=(p-uCenter)/uScale;
+    vec2 r=rot(q,-0.55);
+    float e=0.03+uSoft*0.1;
+    float dens=0., rim=0.;
+    for(int i=0;i<8;i++){
+      if(float(i)>=uElems) break;
+      float fi=float(i);
+      float yc=(fi-(uElems-1.)*0.5)*0.17+0.23*sin(2.3*r.x+a+fi*1.3)+0.05*sin(4.4*r.x-2.*a+fi*2.7);
+      float w=0.05+0.13*(0.5+0.5*sin(1.7*r.x+a+fi*2.2));
+      float dd=abs(r.y-yc);
+      float m=1.-smoothstep(w-e,w+e,dd);
+      dens+=m*0.3;
+      rim+=m*exp(-pow((dd-w)/0.02,2.));
+    }
+    float gr=smoothstep(-0.3,0.9,-(q.x*0.55+q.y*0.85));
+    float v=(1.-exp(-dens*(0.7+1.5*gr)))*0.92;
+    v=clamp(v-0.1*min(rim,1.)*smoothstep(0.,0.3,v),0.,1.);
+    float vb=0.07*smoothstep(-0.5,0.9,q.x);
+    v=1.-(1.-v)*(1.-vb);
+    c=rampL(v);
+  } else {
+    // halo: soft domes with a glowing rim rise through the frame, one new dome for each one that leaves
+    float t=fract(uPhase*uCycles);
+    vec2 q=p-uCenter;
+    float n=max(uElems,2.);
+    float sp=0.24*uScale, R=0.6*uScale;
+    float e=0.03+uSoft*0.05;
+    float li=0.05+uSoft*0.1, lo=0.03+uSoft*0.04;
+    float v=clamp(0.3+0.4*q.y/uScale,0.03,0.52);
+    for(int j=12;j>=0;j--){
+      if(float(j)>n) continue;
+      float u=float(j)+t;
+      float al=smoothstep(0.,1.,u)*(1.-smoothstep(n,n+1.,u));
+      vec2 ctr=vec2(0.,(u-(n+1.)*0.5)*sp+0.18*uScale-R);
+      vec2 dv=q-ctr; float L=max(length(dv),1e-4); float d=L-R;
+      float sf=smoothstep(0.1,0.7,dv.y/L);
+      float glow=exp(-abs(d)/(d<0.?li:lo))*sf;
+      float mk=1.-smoothstep(-e,e,d);
+      v=mix(v,mix(v,0.03,mix(0.35,1.,sf)),mk*al);
+      v=mix(v,0.99,min(glow*1.2,1.)*al*(0.92+0.08*sin(TAU*t)));
+    }
+    c=rampL(clamp(v,0.,1.));
   }
   c.x+=edge*uRefract*0.06;
   vec3 s=lin2srgb(oklab2lin(c));
