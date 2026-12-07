@@ -340,13 +340,13 @@ const STYLES = [
   {id:'ripple', label:'Ripple', ctl:['center','soft','elements','inner'], hint:'A fixed inner circle sends solid concentric rings outward, one after another, until they leave the frame. Two-coloured: background and line. Elements sets how many rings fit in the first stretch of the frame (more = tighter); Inner circle sets the size of the fixed circle.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.3, start:{scale:1,soft:0.1,elements:5,cx:0,cy:0,duration:5,cycles:1,inner:0.2}},
   {id:'frost', label:'Frost', ctl:['center','soft'], hint:'Matte spheres and a big frosted glass disc drifting across them. Soft sets how milky the glass is. The first color is the background, the second the main sphere, the last the glass tint.', roles:['Background','Sphere','Sphere','','','Glass'], lastRole:true, thumb:0.25, start:{scale:1,soft:0.5,cx:0,cy:0,duration:8,cycles:1}},
   {id:'corner', label:'Corner', ctl:['center','soft'], hint:'A static 3D corner with a spotlight that sweeps through the environment, casting light and shadow across the surfaces. The first color is the shadow, the last the lightest surface.', roles:['Shadow','','','','','Light'], lastRole:true, thumb:0.1, start:{scale:1,soft:0.35,cx:0,cy:0,duration:7,cycles:1}},
-  {id:'ribbon', label:'Ribbon', ctl:['center','soft'], hint:'A single translucent ribbon floating and falling in slow motion. Soft sets how frosted the ribbon looks. The first color is the background, the last the ribbon\'s deepest tone.', roles:['Background','','','','','Deep'], lastRole:true, thumb:0.2, start:{scale:1,soft:0.5,cx:0,cy:0,duration:8,cycles:1}},
+  {id:'ribbon', label:'Ribbon', ctl:['center','soft','curve'], hint:'A single translucent ribbon floating and falling in slow motion. Soft sets how frosted the ribbon looks; Curvature sets how much it bends (0% is a straight band). The first color is the background, the last the ribbon\'s deepest tone.', roles:['Background','','','','','Deep'], lastRole:true, thumb:0.2, start:{scale:1,soft:0.5,cx:0,cy:0,duration:8,cycles:1,curve:1}},
   {id:'halo', label:'Halo', ctl:['center','soft','elements'], hint:'Soft domes with a glowing rim rise through the frame. The rim fades toward the sides. Elements sets how many domes. The first color is the deep shadow, the last is the rim light.', roles:['Shadow','','','','','Rim light'], lastRole:true, thumb:0.3, start:{scale:1,soft:0.5,elements:3,cx:0,cy:0,duration:6,cycles:1}},
 ];
 const STYLE_IDX = Object.fromEntries(STYLES.map((s,i)=>[s.id,i]));
 
-const LOOK_KEYS=['style','colors','cycles','duration','scale','angle','cx','cy','soft','elements','warp','grain','mirror','shape','shapeMode','ringMode','ribs','refract','blur','gap','inner'];
-const LOOK_DEFAULTS={cycles:1,duration:6,scale:1,angle:90,cx:0,cy:0,soft:0.5,elements:5,warp:0,grain:0.05,mirror:true,shape:'heart',shapeMode:'pulse',ringMode:'scale',ribs:0,blur:0,refract:0.5,gap:1,inner:0.4};
+const LOOK_KEYS=['style','colors','cycles','duration','scale','angle','cx','cy','soft','elements','warp','grain','mirror','shape','shapeMode','ringMode','ribs','refract','blur','gap','inner','curve'];
+const LOOK_DEFAULTS={cycles:1,duration:6,scale:1,angle:90,cx:0,cy:0,soft:0.5,elements:5,warp:0,grain:0.05,mirror:true,shape:'heart',shapeMode:'pulse',ringMode:'scale',ribs:0,blur:0,refract:0.5,gap:1,inner:0.4,curve:1};
 const BUILTIN = [
   {name:'Glow Rings', style:'rings', colors:['#0e1b4a','#2a75d3','#7face5'], cycles:1,duration:4,scale:1,cx:0,cy:0,soft:0.35,elements:5,warp:0,grain:0.03},
   {name:'Ink Drift', style:'drift', colors:['#fffaf1','#2a75d3','#0e1b4a'], cycles:1,duration:6,scale:1,cx:0,cy:0,soft:0.6,warp:0,grain:0.03},
@@ -372,7 +372,7 @@ const BUILTIN = [
   {name:'Frosted Discs', style:'frost', colors:['#fffaf1','#2a75d3','#aac8ed','#fffaf1'], cycles:1,duration:8,scale:1,cx:0,cy:0,soft:0.5,warp:0,grain:0.03},
   {name:'Night Frost', style:'frost', colors:['#0e1b4a','#2a75d3','#7face5','#d0e7f7'], cycles:1,duration:8,scale:1,cx:0,cy:0,soft:0.5,warp:0,grain:0.03},
   {name:'Blue Corner', style:'corner', colors:['#0e1b4a','#2a75d3','#d0e7f7'], cycles:1,duration:7,scale:1,cx:0,cy:0,soft:0.35,warp:0,grain:0.03},
-  {name:'Frosted Ribbon', style:'ribbon', colors:['#fffaf1','#d0e7f7','#aac8ed','#2a75d3','#0e1b4a'], cycles:1,duration:8,scale:1,cx:0,cy:0,soft:0.5,warp:0,grain:0.03},
+  {name:'Frosted Ribbon', style:'ribbon', colors:['#fffaf1','#d0e7f7','#aac8ed','#2a75d3','#0e1b4a'], cycles:1,duration:8,scale:1,cx:0,cy:0,soft:0.5,curve:1,warp:0,grain:0.03},
   {name:'Blue Halo', style:'halo', colors:['#0e1b4a','#2a75d3','#aac8ed'], cycles:1,duration:6,scale:1,cx:0,cy:0,soft:0.5,elements:3,warp:0,grain:0.03},
 ];
 
@@ -398,6 +398,7 @@ const SLIDERS = {
   cy:{label:'Center Y',min:-1,max:1,step:0.01,fmt:v=>(+v).toFixed(2)},
   soft:{label:'Softness',min:0,max:1,step:0.01,fmt:v=>Math.round(v*100)+'%'},
   elements:{label:'Elements',min:2,max:12,step:1,fmt:v=>String(v)},
+  curve:{label:'Curvature',min:0,max:2,step:0.01,fmt:v=>Math.round(v*100)+'%'},
   inner:{label:'Inner circle',min:0.05,max:0.9,step:0.01,fmt:v=>Math.round(v*100)+'%'},
   gap:{label:'Ring spacing',min:0.2,max:1.6,step:0.01,fmt:v=>Math.round(v*100)+'%'},
   warp:{label:'Distortion',min:0,max:1,step:0.01,fmt:v=>Math.round(v*100)+'%'},
@@ -406,8 +407,8 @@ const SLIDERS = {
   ribs:{label:'Glass ribs',min:0,max:24,step:1,fmt:v=>+v===0?'Off':String(v)},
   refract:{label:'Refraction',min:0,max:1,step:0.01,fmt:v=>Math.round(v*100)+'%'},
 };
-const CTL_GROUP = {cycles:'motion',duration:'motion',scale:'shape',angle:'shape',cx:'shape',cy:'shape',soft:'shape',elements:'shape',inner:'shape',gap:'shape',warp:'shape',grain:'shape',blur:'shape',ribs:'shape',refract:'shape'};
-const CTL_NEED = {inner:'inner',gap:'gap',angle:'angle',cx:'center',cy:'center',soft:'soft',elements:'elements',warp:'warp'};
+const CTL_GROUP = {cycles:'motion',duration:'motion',scale:'shape',angle:'shape',cx:'shape',cy:'shape',soft:'shape',elements:'shape',curve:'shape',inner:'shape',gap:'shape',warp:'shape',grain:'shape',blur:'shape',ribs:'shape',refract:'shape'};
+const CTL_NEED = {curve:'curve',inner:'inner',gap:'gap',angle:'angle',cx:'center',cy:'center',soft:'soft',elements:'elements',warp:'warp'};
 
 const EXPORT_OPTS = {
   mp4:{sizes:[1080,1280,1920,2560,3840], size:1920, fps:[24,25,30,60], f:30},
@@ -451,7 +452,7 @@ void main(){
 const FS = `#version 300 es
 precision highp float;
 uniform vec2 uRes; uniform float uPhase; uniform vec3 uCol[6]; uniform int uN; uniform int uStyle;
-uniform float uCycles, uAngle, uScale, uSoft, uWarp, uGrain, uElems, uGap, uInner, uMirror, uDither, uRibs, uRefract, uShapeMode, uPost; uniform vec2 uCenter;
+uniform float uCycles, uAngle, uScale, uSoft, uWarp, uGrain, uElems, uGap, uInner, uCurve, uMirror, uDither, uRibs, uRefract, uShapeMode, uPost; uniform vec2 uCenter;
 uniform sampler2D uShape; uniform sampler2D uRadial; uniform vec3 uShapeC; uniform float uRingMode;
 out vec4 o;
 #define TAU 6.28318530718
@@ -834,7 +835,7 @@ void main(){
     float e=0.04+uSoft*0.12;
     // single ribbon: a wide, sinuous band that drifts and twists
     // the ribbon's center line undulates like cloth in slow motion
-    float yc=0.15*sin(1.6*q.x+a)+0.1*cos(2.7*q.x-0.7*a+1.2)+0.08*sin(0.9*q.x+1.5*a);
+    float yc=uCurve*(0.15*sin(1.6*q.x+a)+0.1*cos(2.7*q.x-0.7*a+1.2)+0.08*sin(0.9*q.x+1.5*a)); // uCurve scales how much the band bends
     // the ribbon falls slowly: vertical drift
     float fall=0.3*sin(a*0.5)+0.1*cos(a*0.7+0.5);
     yc+=fall;
@@ -1002,7 +1003,7 @@ class Renderer {
     if(!gl.getProgramParameter(bp,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(bp));
     this.bp=bp; this.bu={}; ['uTex','uStep','uSigma','uFinal','uGrain','uDither','uPhase'].forEach(n=>this.bu[n]=gl.getUniformLocation(bp,n));
     gl.useProgram(p);
-    this.u={}; ['uPost','uRes','uPhase','uCol','uN','uStyle','uCycles','uAngle','uScale','uSoft','uWarp','uGrain','uElems','uGap','uInner','uMirror','uDither','uCenter','uRibs','uRefract','uShapeMode','uShape','uRadial','uShapeC','uRingMode'].forEach(n=>this.u[n]=gl.getUniformLocation(p,n));
+    this.u={}; ['uPost','uRes','uPhase','uCol','uN','uStyle','uCycles','uAngle','uScale','uSoft','uWarp','uGrain','uElems','uGap','uInner','uCurve','uMirror','uDither','uCenter','uRibs','uRefract','uShapeMode','uShape','uRadial','uShapeC','uRingMode'].forEach(n=>this.u[n]=gl.getUniformLocation(p,n));
   }
   texFor(field){
     const gl=this.gl; this.tex=this.tex||new WeakMap(); let t=this.tex.get(field);
@@ -1045,7 +1046,7 @@ class Renderer {
     gl.uniform3fv(this.u.uCol,cols); gl.uniform1i(this.u.uN,L.colors.length); gl.uniform1i(this.u.uStyle,STYLE_IDX[L.style]??0);
     gl.uniform1f(this.u.uCycles,L.cycles); gl.uniform1f(this.u.uAngle,L.angle*Math.PI/180); gl.uniform1f(this.u.uScale,L.scale);
     gl.uniform1f(this.u.uSoft,L.soft); gl.uniform1f(this.u.uWarp,L.warp); gl.uniform1f(this.u.uGrain,L.grain);
-    gl.uniform1f(this.u.uElems,L.elements); gl.uniform1f(this.u.uGap,L.gap??1); gl.uniform1f(this.u.uInner,L.inner??0.4); gl.uniform1f(this.u.uMirror,L.mirror?1:0); gl.uniform1f(this.u.uDither,dither);
+    gl.uniform1f(this.u.uElems,L.elements); gl.uniform1f(this.u.uGap,L.gap??1); gl.uniform1f(this.u.uInner,L.inner??0.4); gl.uniform1f(this.u.uCurve,L.curve??1); gl.uniform1f(this.u.uMirror,L.mirror?1:0); gl.uniform1f(this.u.uDither,dither);
     gl.uniform2f(this.u.uCenter,L.cx,L.cy);
     gl.uniform1f(this.u.uRibs,L.ribs||0); gl.uniform1f(this.u.uRefract,L.refract??0.5); gl.uniform1f(this.u.uShapeMode,L.shapeMode==='flow'?1:0);
     const fld=fieldFor(L), tx=this.texFor(fld);
