@@ -335,7 +335,7 @@ const STYLES = [
   {id:'drift', label:'Drift', ctl:['center','soft','warp'], hint:'Soft ink drops gather in the middle, pull apart and leave the frame. The first color is the background, the last is the core of each drop.', roles:['Background','','','','','Core'], lastRole:true, thumb:0.3, start:{scale:1,soft:0.6,warp:0,cx:0,cy:0,duration:6,cycles:1}},
   {id:'bloom', label:'Bloom', ctl:['center','soft'], hint:'Color closes in from the edges into a soft orb, hollows out and fades to a clean background. The first color is the background.', roles:['Background','','','','','Core'], lastRole:true, thumb:0.93, start:{scale:1,soft:0.55,cx:0,cy:0,duration:4.5,cycles:1}},
   {id:'tide', label:'Tide', ctl:['center','soft'], hint:'A deeper color rises from the bottom like a dome, holds, then melts back. The first color is the resting background, the last is the deepest tone.', roles:['Base','','','','','Deep'], lastRole:true, thumb:0.6, start:{scale:1,soft:0.5,cx:0,cy:0,duration:4.5,cycles:1}},
-  {id:'stack', label:'Stack', ctl:['center','soft','elements'], hint:'Wide ellipses pinned to the bottom fan upward like a coil opening, hold, then close back into a tight stack. Two-coloured: background and line. Elements sets how many.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.5, start:{scale:1,soft:0.1,elements:4,cx:0,cy:0,duration:2,cycles:1}},
+  {id:'stack', label:'Stack', ctl:['center','soft','elements','hold'], hint:'Wide ellipses pinned to the bottom fan upward like a coil opening, hold, then close back into a tight stack. Two-coloured: background and line. Elements sets how many; Open time sets how much of the loop the stack stays fully open.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.5, start:{scale:1,soft:0.1,elements:4,cx:0,cy:0,duration:2,cycles:1,hold:0.26}},
   {id:'unfold', label:'Unfold', ctl:['center','soft','elements'], hint:'Nested circles close into one ring, fan out sideways into overlapping circles, then fold back in. Two-coloured: background and line. Elements sets how many circles.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.5, start:{scale:1,soft:0.1,elements:5,cx:0,cy:0,duration:4,cycles:1}},
   {id:'ripple', label:'Ripple', ctl:['center','soft','elements'], hint:'Concentric rings expand from the center, each born small and fading at the edge. Two-coloured: background and line. Elements sets how many rings.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.3, start:{scale:1,soft:0.1,elements:6,cx:0,cy:0,duration:5,cycles:1}},
   {id:'frost', label:'Frost', ctl:['center','soft'], hint:'Matte spheres and a big frosted glass disc drifting across them. Soft sets how milky the glass is. The first color is the background, the second the main sphere, the last the glass tint.', roles:['Background','Sphere','Sphere','','','Glass'], lastRole:true, thumb:0.25, start:{scale:1,soft:0.5,cx:0,cy:0,duration:8,cycles:1}},
@@ -345,8 +345,8 @@ const STYLES = [
 ];
 const STYLE_IDX = Object.fromEntries(STYLES.map((s,i)=>[s.id,i]));
 
-const LOOK_KEYS=['style','colors','cycles','duration','scale','angle','cx','cy','soft','elements','warp','grain','mirror','shape','shapeMode','ringMode','ribs','refract','blur'];
-const LOOK_DEFAULTS={cycles:1,duration:6,scale:1,angle:90,cx:0,cy:0,soft:0.5,elements:5,warp:0,grain:0.05,mirror:true,shape:'heart',shapeMode:'pulse',ringMode:'scale',ribs:0,blur:0,refract:0.5};
+const LOOK_KEYS=['style','colors','cycles','duration','scale','angle','cx','cy','soft','elements','warp','grain','mirror','shape','shapeMode','ringMode','ribs','refract','blur','hold'];
+const LOOK_DEFAULTS={cycles:1,duration:6,scale:1,angle:90,cx:0,cy:0,soft:0.5,elements:5,warp:0,grain:0.05,mirror:true,shape:'heart',shapeMode:'pulse',ringMode:'scale',ribs:0,blur:0,refract:0.5,hold:0.26};
 const BUILTIN = [
   {name:'Glow Rings', style:'rings', colors:['#0e1b4a','#2a75d3','#7face5'], cycles:1,duration:4,scale:1,cx:0,cy:0,soft:0.35,elements:5,warp:0,grain:0.03},
   {name:'Ink Drift', style:'drift', colors:['#fffaf1','#2a75d3','#0e1b4a'], cycles:1,duration:6,scale:1,cx:0,cy:0,soft:0.6,warp:0,grain:0.03},
@@ -365,7 +365,7 @@ const BUILTIN = [
   {name:'Citrus Drift', style:'linear', colors:['#ffe45c','#ff9f1c','#ff5d8f'], cycles:1,duration:6,scale:1,angle:35,cx:0,cy:0,soft:0.5,elements:5,warp:0.35,grain:0.05,mirror:true},
   {name:'Deep Sea', style:'blobs', colors:['#050b1f','#1a4dff','#00c2d1','#6a2bd9'], cycles:1,duration:12,scale:0.95,angle:0,cx:0,cy:0,soft:0.9,elements:5,warp:0,grain:0.07,mirror:true},
   {name:'Midnight Rings', style:'radial', colors:['#090d2b','#1b2a8c','#6b86ff','#1b2a8c'], cycles:2,duration:8,scale:1,angle:0,cx:0,cy:0,soft:0.5,elements:5,warp:0.2,grain:0.05,mirror:false},
-  {name:'Stacked Rings', style:'stack', colors:['#fffaf1','#0e1b4a'], cycles:1,duration:2,scale:1,cx:0,cy:0,soft:0.1,elements:4,warp:0,grain:0.02},
+  {name:'Stacked Rings', style:'stack', colors:['#fffaf1','#0e1b4a'], cycles:1,duration:2,scale:1,cx:0,cy:0,soft:0.1,elements:4,hold:0.26,warp:0,grain:0.02},
   {name:'Unfolding Circles', style:'unfold', colors:['#050505','#b8b8b8'], cycles:1,duration:4,scale:1,cx:0,cy:0,soft:0.1,elements:5,warp:0,grain:0.02},
   {name:'Concentric Ripple', style:'ripple', colors:['#fffaf1','#0e1b4a','#0e1b4a'], cycles:1,duration:5,scale:1,cx:0,cy:0,soft:0.1,elements:6,warp:0,grain:0.02},
   {name:'Night Ripple', style:'ripple', colors:['#0e1b4a','#2a75d3','#d0e7f7'], cycles:1,duration:5,scale:1,cx:0,cy:0,soft:0.35,elements:6,warp:0,grain:0.03},
@@ -392,6 +392,7 @@ const COMBOS = [
 const SLIDERS = {
   cycles:{label:'Speed',min:1,max:6,step:1,fmt:v=>v+'×'},
   duration:{label:'Loop length',min:2,max:20,step:0.5,fmt:v=>(+v).toFixed(1)+' s'},
+  hold:{label:'Open time',min:0,max:0.8,step:0.01,fmt:v=>Math.round(v*100)+'%'},
   scale:{label:'Size',min:0.3,max:3,step:0.01,fmt:v=>(+v).toFixed(2)},
   angle:{label:'Angle',min:0,max:360,step:1,fmt:v=>Math.round(v)+'°'},
   cx:{label:'Center X',min:-1,max:1,step:0.01,fmt:v=>(+v).toFixed(2)},
@@ -404,8 +405,8 @@ const SLIDERS = {
   ribs:{label:'Glass ribs',min:0,max:24,step:1,fmt:v=>+v===0?'Off':String(v)},
   refract:{label:'Refraction',min:0,max:1,step:0.01,fmt:v=>Math.round(v*100)+'%'},
 };
-const CTL_GROUP = {cycles:'motion',duration:'motion',scale:'shape',angle:'shape',cx:'shape',cy:'shape',soft:'shape',elements:'shape',warp:'shape',grain:'shape',blur:'shape',ribs:'shape',refract:'shape'};
-const CTL_NEED = {angle:'angle',cx:'center',cy:'center',soft:'soft',elements:'elements',warp:'warp'};
+const CTL_GROUP = {cycles:'motion',duration:'motion',hold:'motion',scale:'shape',angle:'shape',cx:'shape',cy:'shape',soft:'shape',elements:'shape',warp:'shape',grain:'shape',blur:'shape',ribs:'shape',refract:'shape'};
+const CTL_NEED = {hold:'hold',angle:'angle',cx:'center',cy:'center',soft:'soft',elements:'elements',warp:'warp'};
 
 const EXPORT_OPTS = {
   mp4:{sizes:[1080,1280,1920,2560,3840], size:1920, fps:[24,25,30,60], f:30},
@@ -449,7 +450,7 @@ void main(){
 const FS = `#version 300 es
 precision highp float;
 uniform vec2 uRes; uniform float uPhase; uniform vec3 uCol[6]; uniform int uN; uniform int uStyle;
-uniform float uCycles, uAngle, uScale, uSoft, uWarp, uGrain, uElems, uMirror, uDither, uRibs, uRefract, uShapeMode, uPost; uniform vec2 uCenter;
+uniform float uCycles, uAngle, uScale, uSoft, uWarp, uGrain, uElems, uHold, uMirror, uDither, uRibs, uRefract, uShapeMode, uPost; uniform vec2 uCenter;
 uniform sampler2D uShape; uniform sampler2D uRadial; uniform vec3 uShapeC; uniform float uRingMode;
 out vec4 o;
 #define TAU 6.28318530718
@@ -710,8 +711,12 @@ void main(){
     float rb=ra/5.1;                      // same flat proportion for every ring
     float H=2.*hf.y;
     float n=max(uElems,2.);
-    // 0 = compressed band, 1 = fully open; rest, open, hold, close, rest
-    float open=smoothstep(0.10,0.38,t)*(1.-smoothstep(0.64,0.92,t));
+    // 0 = compressed band, 1 = fully open; rest, open, hold, close, rest.
+    // uHold is the share of the loop spent fully open; the other phases share the rest in the same proportions.
+    float hold=clamp(uHold,0.,0.8);
+    float sc=(1.-hold)/0.74;
+    float o1=0.38*sc, c0=o1+hold;
+    float open=smoothstep(0.10*sc,o1,t)*(1.-smoothstep(c0,c0+0.28*sc,t));
     float dd=mix(0.026*H,0.70*H/(n-1.),open);   // distance between neighbouring centers
     float y0=-hf.y+0.037*H+rb;                  // lowest ring stays anchored near the bottom edge
     vec3 lc=uCol[min(1,uN-1)];
@@ -993,7 +998,7 @@ class Renderer {
     if(!gl.getProgramParameter(bp,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(bp));
     this.bp=bp; this.bu={}; ['uTex','uStep','uSigma','uFinal','uGrain','uDither','uPhase'].forEach(n=>this.bu[n]=gl.getUniformLocation(bp,n));
     gl.useProgram(p);
-    this.u={}; ['uPost','uRes','uPhase','uCol','uN','uStyle','uCycles','uAngle','uScale','uSoft','uWarp','uGrain','uElems','uMirror','uDither','uCenter','uRibs','uRefract','uShapeMode','uShape','uRadial','uShapeC','uRingMode'].forEach(n=>this.u[n]=gl.getUniformLocation(p,n));
+    this.u={}; ['uPost','uRes','uPhase','uCol','uN','uStyle','uCycles','uAngle','uScale','uSoft','uWarp','uGrain','uElems','uHold','uMirror','uDither','uCenter','uRibs','uRefract','uShapeMode','uShape','uRadial','uShapeC','uRingMode'].forEach(n=>this.u[n]=gl.getUniformLocation(p,n));
   }
   texFor(field){
     const gl=this.gl; this.tex=this.tex||new WeakMap(); let t=this.tex.get(field);
@@ -1036,7 +1041,7 @@ class Renderer {
     gl.uniform3fv(this.u.uCol,cols); gl.uniform1i(this.u.uN,L.colors.length); gl.uniform1i(this.u.uStyle,STYLE_IDX[L.style]??0);
     gl.uniform1f(this.u.uCycles,L.cycles); gl.uniform1f(this.u.uAngle,L.angle*Math.PI/180); gl.uniform1f(this.u.uScale,L.scale);
     gl.uniform1f(this.u.uSoft,L.soft); gl.uniform1f(this.u.uWarp,L.warp); gl.uniform1f(this.u.uGrain,L.grain);
-    gl.uniform1f(this.u.uElems,L.elements); gl.uniform1f(this.u.uMirror,L.mirror?1:0); gl.uniform1f(this.u.uDither,dither);
+    gl.uniform1f(this.u.uElems,L.elements); gl.uniform1f(this.u.uHold,L.hold??0.26); gl.uniform1f(this.u.uMirror,L.mirror?1:0); gl.uniform1f(this.u.uDither,dither);
     gl.uniform2f(this.u.uCenter,L.cx,L.cy);
     gl.uniform1f(this.u.uRibs,L.ribs||0); gl.uniform1f(this.u.uRefract,L.refract??0.5); gl.uniform1f(this.u.uShapeMode,L.shapeMode==='flow'?1:0);
     const fld=fieldFor(L), tx=this.texFor(fld);
