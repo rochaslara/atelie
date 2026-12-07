@@ -342,7 +342,6 @@ const STYLES = [
   {id:'corner', label:'Corner', ctl:['center','soft'], hint:'A static 3D corner with a spotlight that sweeps through the environment, casting light and shadow across the surfaces. The first color is the shadow, the last the lightest surface.', roles:['Shadow','','','','','Light'], lastRole:true, thumb:0.1, start:{scale:1,soft:0.35,cx:0,cy:0,duration:7,cycles:1}},
   {id:'ribbon', label:'Ribbon', ctl:['center','soft'], hint:'A single translucent ribbon floating and falling in slow motion. Soft sets how frosted the ribbon looks. The first color is the background, the last the ribbon\'s deepest tone.', roles:['Background','','','','','Deep'], lastRole:true, thumb:0.2, start:{scale:1,soft:0.5,cx:0,cy:0,duration:8,cycles:1}},
   {id:'halo', label:'Halo', ctl:['center','soft','elements'], hint:'Soft domes with a glowing rim rise through the frame. The rim fades toward the sides. Elements sets how many domes. The first color is the deep shadow, the last is the rim light.', roles:['Shadow','','','','','Rim light'], lastRole:true, thumb:0.3, start:{scale:1,soft:0.5,elements:3,cx:0,cy:0,duration:6,cycles:1}},
-  {id:'revolve', label:'Revolve', ctl:['center','soft','elements'], hint:'Circles morph from concentric rings (ripple-like) to overlapping Venn patterns and back. Based on the ripple concept. Two-coloured: background and line.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.25, start:{scale:1,soft:0.1,elements:4,cx:0,cy:0,duration:8,cycles:1}},
 ];
 const STYLE_IDX = Object.fromEntries(STYLES.map((s,i)=>[s.id,i]));
 
@@ -375,7 +374,6 @@ const BUILTIN = [
   {name:'Blue Corner', style:'corner', colors:['#0e1b4a','#2a75d3','#d0e7f7'], cycles:1,duration:7,scale:1,cx:0,cy:0,soft:0.35,warp:0,grain:0.03},
   {name:'Frosted Ribbon', style:'ribbon', colors:['#fffaf1','#d0e7f7','#aac8ed','#2a75d3','#0e1b4a'], cycles:1,duration:8,scale:1,cx:0,cy:0,soft:0.5,warp:0,grain:0.03},
   {name:'Blue Halo', style:'halo', colors:['#0e1b4a','#2a75d3','#aac8ed'], cycles:1,duration:6,scale:1,cx:0,cy:0,soft:0.5,elements:3,warp:0,grain:0.03},
-  {name:'Revolving Circles', style:'revolve', colors:['#0e1b4a','#2a75d3'], cycles:1,duration:6,scale:1,cx:0,cy:0,soft:0.1,elements:4,warp:0,grain:0.02},
 ];
 
 // Ready-made combinations of the brand palette. Order matters: first color = background, last = core or rim light.
@@ -411,7 +409,7 @@ const CTL_NEED = {angle:'angle',cx:'center',cy:'center',soft:'soft',elements:'el
 
 const EXPORT_OPTS = {
   mp4:{sizes:[1080,1280,1920,2560,3840], size:1920, fps:[24,25,30,60], f:30},
-  gif:{sizes:[320,480,640,800,1080], size:480, fps:[10,20,25,50], f:20},
+  gif:{sizes:[320,480,640,800,1080,1920], size:480, fps:[10,20,25,50], f:20},
   img:{sizes:[1080,1920,2560,3840], size:1920, fps:null},
 };
 
@@ -870,48 +868,6 @@ void main(){
       v=mix(v,0.99,min(glow*1.2,1.)*al*(0.92+0.08*sin(TAU*t)));
     }
     c=rampL(clamp(v,0.,1.));
-  } else {
-    // revolve: circles morph from concentric rings → single ring → Venn overlaps → back
-    float t=fract(uPhase*uCycles); float a=TAU*t;
-    float px=1./min(uRes.x,uRes.y);
-    vec2 q=p-uCenter;
-    float lw=max(0.0014,0.8*px), e=max(1.2*px,0.0008)+uSoft*0.03;
-    float n=max(uElems,2.);
-    float baseR=0.22*uScale;   // base circle radius
-    vec3 lc=uCol[min(1,uN-1)];
-    c=uCol[0];
-    // phase animation with smooth easing
-    // t=0: concentric (different radii, like ripple)
-    // t=0.25: merge to single circle
-    // t=0.5: spread apart into Venn overlaps
-    // t=0.75: merge back
-    // t=1.0: concentric again
-    float merge=0.5-0.5*cos(TAU*t*2.);     // 0→1→0→1→0 (double frequency)
-    float spreadPhase=max(0.,sin(a));        // 0→1→0 in first half, 0 in second half
-    float concentricPhase=max(0.,-sin(a));   // 0 in first half, 0→1→0 in second half
-    // at t=0 and t=1: concentricPhase=0, merge=0 — need to handle the wrap
-    // rethink: use a 4-stage approach
-    float s1=smoothstep(0.,0.2,t);     // concentric → merge (0→0.2)
-    float s2=smoothstep(0.2,0.45,t);   // merge → spread (0.2→0.45)
-    float s3=smoothstep(0.55,0.8,t);   // spread → merge (0.55→0.8)
-    float s4=smoothstep(0.8,1.0,t);    // merge → concentric (0.8→1.0)
-    // concentric amount: 1 at start and end, 0 in middle
-    float conc=(1.-s1)+s4;
-    // spread amount: 0 at edges, 1 in middle
-    float spr=s2*(1.-s3);
-    for(int k=0;k<12;k++){
-      if(float(k)>=n) break;
-      float fk=float(k);
-      // concentric: each circle at a different radius from center
-      float gap=0.04*uScale;
-      float cRad=baseR+conc*gap*(fk-(n-1.)*0.5);
-      // spread: displace each circle's center outward
-      float ang=TAU*fk/n+a*0.15; // slow rotation for variety
-      vec2 offset=vec2(cos(ang),sin(ang))*spr*0.16*uScale;
-      float d=length(q-offset)-cRad;
-      c=mix(c,lc,0.22*uSoft*exp(-abs(d)/(0.015+uSoft*0.06)));
-      c=mix(c,lc,lineA(d,lw,e));
-    }
   }
   c.x+=edge*uRefract*0.06;
   vec3 s=lin2srgb(oklab2lin(c));
