@@ -335,8 +335,8 @@ const STYLES = [
   {id:'drift', label:'Drift', ctl:['center','soft','warp'], hint:'Soft ink drops gather in the middle, pull apart and leave the frame. The first color is the background, the last is the core of each drop.', roles:['Background','','','','','Core'], lastRole:true, thumb:0.3, start:{scale:1,soft:0.6,warp:0,cx:0,cy:0,duration:6,cycles:1}},
   {id:'bloom', label:'Bloom', ctl:['center','soft'], hint:'Color closes in from the edges into a soft orb, hollows out and fades to a clean background. The first color is the background.', roles:['Background','','','','','Core'], lastRole:true, thumb:0.93, start:{scale:1,soft:0.55,cx:0,cy:0,duration:4.5,cycles:1}},
   {id:'tide', label:'Tide', ctl:['center','soft'], hint:'A deeper color rises from the bottom like a dome, holds, then melts back. The first color is the resting background, the last is the deepest tone.', roles:['Base','','','','','Deep'], lastRole:true, thumb:0.6, start:{scale:1,soft:0.5,cx:0,cy:0,duration:4.5,cycles:1}},
-  {id:'stack', label:'Stack', ctl:['center','soft','elements'], hint:'Large perspective-tilted ellipses rising through the frame, like 3D rings viewed at an angle. Two-coloured: background and line. Elements sets how many.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.5, start:{scale:1,soft:0.1,elements:5,cx:0,cy:0,duration:8,cycles:1}},
-  {id:'nest', label:'Nest', ctl:['center','soft','elements'], hint:'Circles spinning around a fixed central circle. Two-coloured: background and line. Elements sets how many orbiting circles.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.25, start:{scale:1,soft:0.1,elements:3,cx:0,cy:0,duration:6,cycles:1}},
+  {id:'stack', label:'Stack', ctl:['center','soft','elements'], hint:'Wide ellipses pinned to the bottom fan upward like a coil opening, hold, then close back into a tight stack. Two-coloured: background and line. Elements sets how many.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.5, start:{scale:1,soft:0.1,elements:4,cx:0,cy:0,duration:2,cycles:1}},
+  {id:'unfold', label:'Unfold', ctl:['center','soft','elements'], hint:'Nested circles close into one ring, fan out sideways into overlapping circles, then fold back in. Two-coloured: background and line. Elements sets how many circles.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.5, start:{scale:1,soft:0.1,elements:5,cx:0,cy:0,duration:4,cycles:1}},
   {id:'ripple', label:'Ripple', ctl:['center','soft','elements'], hint:'Concentric rings expand from the center, each born small and fading at the edge. Two-coloured: background and line. Elements sets how many rings.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.3, start:{scale:1,soft:0.1,elements:6,cx:0,cy:0,duration:5,cycles:1}},
   {id:'frost', label:'Frost', ctl:['center','soft'], hint:'Matte spheres and a big frosted glass disc drifting across them. Soft sets how milky the glass is. The first color is the background, the second the main sphere, the last the glass tint.', roles:['Background','Sphere','Sphere','','','Glass'], lastRole:true, thumb:0.25, start:{scale:1,soft:0.5,cx:0,cy:0,duration:8,cycles:1}},
   {id:'corner', label:'Corner', ctl:['center','soft'], hint:'A static 3D corner with a spotlight that sweeps through the environment, casting light and shadow across the surfaces. The first color is the shadow, the last the lightest surface.', roles:['Shadow','','','','','Light'], lastRole:true, thumb:0.1, start:{scale:1,soft:0.35,cx:0,cy:0,duration:7,cycles:1}},
@@ -366,8 +366,8 @@ const BUILTIN = [
   {name:'Citrus Drift', style:'linear', colors:['#ffe45c','#ff9f1c','#ff5d8f'], cycles:1,duration:6,scale:1,angle:35,cx:0,cy:0,soft:0.5,elements:5,warp:0.35,grain:0.05,mirror:true},
   {name:'Deep Sea', style:'blobs', colors:['#050b1f','#1a4dff','#00c2d1','#6a2bd9'], cycles:1,duration:12,scale:0.95,angle:0,cx:0,cy:0,soft:0.9,elements:5,warp:0,grain:0.07,mirror:true},
   {name:'Midnight Rings', style:'radial', colors:['#090d2b','#1b2a8c','#6b86ff','#1b2a8c'], cycles:2,duration:8,scale:1,angle:0,cx:0,cy:0,soft:0.5,elements:5,warp:0.2,grain:0.05,mirror:false},
-  {name:'Stacked Rings', style:'stack', colors:['#fffaf1','#0e1b4a','#0e1b4a'], cycles:1,duration:5,scale:1,cx:0,cy:0,soft:0.1,elements:3,warp:0,grain:0.02},
-  {name:'Nested Circles', style:'nest', colors:['#fffaf1','#0e1b4a','#0e1b4a'], cycles:1,duration:6,scale:1,cx:0,cy:0,soft:0.1,elements:3,warp:0,grain:0.02},
+  {name:'Stacked Rings', style:'stack', colors:['#fffaf1','#0e1b4a'], cycles:1,duration:2,scale:1,cx:0,cy:0,soft:0.1,elements:4,warp:0,grain:0.02},
+  {name:'Unfolding Circles', style:'unfold', colors:['#050505','#b8b8b8'], cycles:1,duration:4,scale:1,cx:0,cy:0,soft:0.1,elements:5,warp:0,grain:0.02},
   {name:'Concentric Ripple', style:'ripple', colors:['#fffaf1','#0e1b4a','#0e1b4a'], cycles:1,duration:5,scale:1,cx:0,cy:0,soft:0.1,elements:6,warp:0,grain:0.02},
   {name:'Night Ripple', style:'ripple', colors:['#0e1b4a','#2a75d3','#d0e7f7'], cycles:1,duration:5,scale:1,cx:0,cy:0,soft:0.35,elements:6,warp:0,grain:0.03},
   {name:'Frosted Discs', style:'frost', colors:['#fffaf1','#2a75d3','#aac8ed','#fffaf1'], cycles:1,duration:8,scale:1,cx:0,cy:0,soft:0.5,warp:0,grain:0.03},
@@ -423,9 +423,10 @@ const store = {
 const defaults = Object.assign({}, LOOK_DEFAULTS, BUILTIN[0], {customSvg:null, customName:'', format:'mp4', aspect:'16:9', sizeMp4:1920, sizeGif:480, sizeImg:1920, imgType:'png', imgQuality:90, fpsMp4:30, fpsGif:20, loops:1});
 delete defaults.name;
 const state = Object.assign({}, defaults, store.get('loopwash.state') || {});
+if(STYLE_IDX[state.style]===undefined) state.style=defaults.style; // a saved look may name a style that was removed (e.g. nest)
 state.colors = (state.colors||defaults.colors).filter(validHex).slice(0,6);
 if(state.colors.length<2) state.colors = defaults.colors.slice();
-let userPresets = (store.get('loopwash.presets') || []).filter(p=>p && Array.isArray(p.colors));
+let userPresets = (store.get('loopwash.presets') || []).filter(p=>p && Array.isArray(p.colors) && STYLE_IDX[p.style]!==undefined);
 const persist = () => { const o={...state}; if(o.customSvg && o.customSvg.length>400000) o.customSvg=null; store.set('loopwash.state', o); };
 
 /* ---------- WebGL renderer ---------- */
@@ -701,60 +702,47 @@ void main(){
     v=mix(v,v*v*(3.-2.*v),0.6);
     c=rampL(v*fall);
   } else if(uStyle==14){
-    // stack: large perspective-tilted ellipses rising through the frame
-    float t=fract(uPhase*uCycles); float a=TAU*t;
+    // stack: identical wide ellipses pinned at the bottom. Their spacing opens evenly like a coil, holds, then closes.
+    float t=fract(uPhase*uCycles);
     float px=1./min(uRes.x,uRes.y);
+    vec2 hf=0.5*uRes/min(uRes.x,uRes.y);
     vec2 q=p-uCenter;
     float lw=max(0.0014,0.8*px), e=max(1.2*px,0.0008)+uSoft*0.03;
-    float ra=0.70*uScale;       // wide ellipses, nearly full-width
-    float gap=0.055*uScale;     // tight vertical spacing between ellipses
+    float ra=0.976*hf.x*uScale;          // full-bleed width
+    float rb=ra/5.1;                      // same flat proportion for every ring
+    float H=2.*hf.y;
+    float n=max(uElems,2.);
+    // 0 = compressed band, 1 = fully open; rest, open, hold, close, rest
+    float open=smoothstep(0.10,0.38,t)*(1.-smoothstep(0.64,0.92,t));
+    float dd=mix(0.026*H,0.70*H/(n-1.),open);   // distance between neighbouring centers
+    float y0=-hf.y+0.037*H+rb;                  // lowest ring stays anchored near the bottom edge
     vec3 lc=uCol[min(1,uN-1)];
     c=uCol[0];
-    // the whole stack rises upward over time then loops
-    float totalH=gap*uElems*1.5;
-    float rise=t*totalH;
     for(int k=0;k<12;k++){
-      if(float(k)>=uElems) break;
-      float fk=float(k);
-      // base position: stacked, centered vertically, rising
-      float baseY=(fk-(uElems-1.)*0.5)*gap+rise;
-      // wrap to keep looping
-      baseY=mod(baseY+totalH*0.5,totalH)-totalH*0.5;
-      // perspective: ellipses are 3D rings viewed from above at an angle
-      // bottom of frame = closer to viewer = more squished; top = slightly taller
-      float normY=(baseY/(0.5*uScale))+0.5; // ~0 at bottom, ~1 at top
-      float tilt=0.10+0.18*clamp(normY,0.,1.);
-      float rb=ra*tilt;
-      // slight horizontal sway per ellipse for 3D perspective offset
-      float wobX=0.025*uScale*sin(fk*1.9+a*0.2);
-      float d=sdEll(q-vec2(wobX,baseY),vec2(ra,rb));
-      // fade at edges of the visible range
-      float vis=smoothstep(-0.5,-0.2,normY)*smoothstep(1.4,0.9,normY);
-      c=mix(c,lc,vis*0.22*uSoft*exp(-abs(d)/(0.015+uSoft*0.06)));
-      c=mix(c,lc,vis*lineA(d,lw,e));
+      if(float(k)>=n) break;
+      float d=sdEll(q-vec2(0.,y0+float(k)*dd),vec2(ra,rb));
+      c=mix(c,lc,0.22*uSoft*exp(-abs(d)/(0.015+uSoft*0.06)));
+      c=mix(c,lc,lineA(d,lw,e));
     }
   } else if(uStyle==15){
-    // nest: circles spinning around a fixed central circle
-    float t=fract(uPhase*uCycles); float a=TAU*t;
+    // unfold: nested circles merge into one ring, fan out sideways into overlapping circles, then fold back
+    float t=fract(uPhase*uCycles);
     float px=1./min(uRes.x,uRes.y);
     vec2 q=p-uCenter;
     float lw=max(0.0014,0.8*px), e=max(1.2*px,0.0008)+uSoft*0.03;
     float n=max(uElems,2.);
-    float rCenter=0.12*uScale;
-    float rOrbit=0.08*uScale;
-    float orbitDist=0.22*uScale;
+    float R=0.26*uScale;
+    // conc: 1 = nested, 0 = same size.  spr: 0 = stacked on one ring, 1 = fanned out sideways.
+    float conc=(1.-smoothstep(0.04,0.20,t))+smoothstep(0.80,0.96,t);
+    float spr=smoothstep(0.26,0.46,t)*(1.-smoothstep(0.58,0.78,t));
     vec3 lc=uCol[min(1,uN-1)];
     c=uCol[0];
-    // central circle: fixed
-    float dc=length(q)-rCenter;
-    c=mix(c,lc,0.22*uSoft*exp(-abs(dc)/(0.015+uSoft*0.06)));
-    c=mix(c,lc,lineA(dc,lw,e));
-    // orbiting circles: evenly spaced, rotating around center
     for(int k=0;k<12;k++){
       if(float(k)>=n) break;
-      float ang=a+TAU*float(k)/n;
-      vec2 ck=vec2(cos(ang),sin(ang))*orbitDist;
-      float d=length(q-ck)-rOrbit;
+      float u=float(k)/(n-1.);
+      float r=R*(1.-conc*0.6*u);                 // nested radii
+      float x=(u-0.5)*0.8*R*spr;                 // horizontal fan, same height for every circle
+      float d=length(q-vec2(x,0.))-r;
       c=mix(c,lc,0.22*uSoft*exp(-abs(d)/(0.015+uSoft*0.06)));
       c=mix(c,lc,lineA(d,lw,e));
     }

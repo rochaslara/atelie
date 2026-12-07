@@ -5,7 +5,7 @@ Personal motion-design platform. One page, five tools, switched from the top bar
 - **Typeshift**: kinetic type with Google Fonts and shader effects, including the frosted-glass Grow lens (with its own backgrounds, shapes and lens light controls) and the same brand palette combinations as Loopwash
 - **Carrossel**: animated image carousels
 - **Dotwash**: halftone loops from patterns, text or images
-- **Loopwash**: seamless gradient loops, with brand palette combinations and styles drawn from the brand graphics (Stack, Nest, Ripple, Frost, Corner, Ribbon, Halo)
+- **Loopwash**: seamless gradient loops, with brand palette combinations and styles drawn from the brand graphics (Stack, Unfold, Ripple, Frost, Corner, Ribbon, Halo)
 
 Every tool can export at a 1080 px long side.
 - **Gifpress**: lighter GIFs for decks. Keeps only the start of each clip (frames copied untouched) and shrinks oversized ones (by long side, up to 1080 px); can also export MP4 for PowerPoint
