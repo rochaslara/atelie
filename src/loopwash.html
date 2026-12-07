@@ -335,13 +335,14 @@ const STYLES = [
   {id:'drift', label:'Drift', ctl:['center','soft','warp'], hint:'Soft ink drops gather in the middle, pull apart and leave the frame. The first color is the background, the last is the core of each drop.', roles:['Background','','','','','Core'], lastRole:true, thumb:0.3, start:{scale:1,soft:0.6,warp:0,cx:0,cy:0,duration:6,cycles:1}},
   {id:'bloom', label:'Bloom', ctl:['center','soft'], hint:'Color closes in from the edges into a soft orb, hollows out and fades to a clean background. The first color is the background.', roles:['Background','','','','','Core'], lastRole:true, thumb:0.93, start:{scale:1,soft:0.55,cx:0,cy:0,duration:4.5,cycles:1}},
   {id:'tide', label:'Tide', ctl:['center','soft'], hint:'A deeper color rises from the bottom like a dome, holds, then melts back. The first color is the resting background, the last is the deepest tone.', roles:['Base','','','','','Deep'], lastRole:true, thumb:0.6, start:{scale:1,soft:0.5,cx:0,cy:0,duration:4.5,cycles:1}},
-  {id:'stack', label:'Stack', ctl:['center','soft','elements'], hint:'Thin outline ellipses stacked at the bottom rise up through the frame, spread apart, and fold back. Two-coloured: background and line. Elements sets how many.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.5, start:{scale:1,soft:0.1,elements:3,cx:0,cy:0,duration:5,cycles:1}},
-  {id:'nest', label:'Nest', ctl:['center','soft','elements'], hint:'A central circle appears first, then an outer circle expands around it as smaller circles emerge inside. Two-coloured: background and line. Elements sets how many inner circles.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.18, start:{scale:1,soft:0.1,elements:3,cx:0,cy:0,duration:6,cycles:1}},
+  {id:'stack', label:'Stack', ctl:['center','soft','elements'], hint:'A steady stack of thin outline ellipses centered in the frame with a gentle breathing pulse. Two-coloured: background and line. Elements sets how many.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.5, start:{scale:1,soft:0.1,elements:5,cx:0,cy:0,duration:5,cycles:1}},
+  {id:'nest', label:'Nest', ctl:['center','soft','elements'], hint:'Circles spinning around a fixed central circle. Two-coloured: background and line. Elements sets how many orbiting circles.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.25, start:{scale:1,soft:0.1,elements:3,cx:0,cy:0,duration:6,cycles:1}},
   {id:'ripple', label:'Ripple', ctl:['center','soft','elements'], hint:'Concentric rings expand from the center, each born small and fading at the edge. Two-coloured: background and line. Elements sets how many rings.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.3, start:{scale:1,soft:0.1,elements:6,cx:0,cy:0,duration:5,cycles:1}},
   {id:'frost', label:'Frost', ctl:['center','soft'], hint:'Matte spheres and a big frosted glass disc drifting across them. Soft sets how milky the glass is. The first color is the background, the second the main sphere, the last the glass tint.', roles:['Background','Sphere','Sphere','','','Glass'], lastRole:true, thumb:0.25, start:{scale:1,soft:0.5,cx:0,cy:0,duration:8,cycles:1}},
   {id:'corner', label:'Corner', ctl:['center','soft'], hint:'A static 3D corner with a spotlight that sweeps through the environment, casting light and shadow across the surfaces. The first color is the shadow, the last the lightest surface.', roles:['Shadow','','','','','Light'], lastRole:true, thumb:0.1, start:{scale:1,soft:0.35,cx:0,cy:0,duration:7,cycles:1}},
   {id:'ribbon', label:'Ribbon', ctl:['center','soft'], hint:'A single translucent ribbon floating and falling in slow motion. Soft sets how frosted the ribbon looks. The first color is the background, the last the ribbon\'s deepest tone.', roles:['Background','','','','','Deep'], lastRole:true, thumb:0.2, start:{scale:1,soft:0.5,cx:0,cy:0,duration:8,cycles:1}},
   {id:'halo', label:'Halo', ctl:['center','soft','elements'], hint:'Soft domes with a glowing rim rise through the frame. The rim fades toward the sides. Elements sets how many domes. The first color is the deep shadow, the last is the rim light.', roles:['Shadow','','','','','Rim light'], lastRole:true, thumb:0.3, start:{scale:1,soft:0.5,elements:3,cx:0,cy:0,duration:6,cycles:1}},
+  {id:'revolve', label:'Revolve', ctl:['center','soft','elements'], hint:'Same-sized outline circles revolving around a shared center, clustering and spreading apart. Two-coloured: background and line. Elements sets how many circles.', roles:['Background','Line','Line','Line','Line','Line'], thumb:0.25, start:{scale:1,soft:0.1,elements:4,cx:0,cy:0,duration:6,cycles:1}},
 ];
 const STYLE_IDX = Object.fromEntries(STYLES.map((s,i)=>[s.id,i]));
 
@@ -374,6 +375,7 @@ const BUILTIN = [
   {name:'Blue Corner', style:'corner', colors:['#0e1b4a','#2a75d3','#d0e7f7'], cycles:1,duration:7,scale:1,cx:0,cy:0,soft:0.35,warp:0,grain:0.03},
   {name:'Frosted Ribbon', style:'ribbon', colors:['#fffaf1','#d0e7f7','#aac8ed','#2a75d3','#0e1b4a'], cycles:1,duration:8,scale:1,cx:0,cy:0,soft:0.5,warp:0,grain:0.03},
   {name:'Blue Halo', style:'halo', colors:['#0e1b4a','#2a75d3','#aac8ed'], cycles:1,duration:6,scale:1,cx:0,cy:0,soft:0.5,elements:3,warp:0,grain:0.03},
+  {name:'Revolving Circles', style:'revolve', colors:['#0e1b4a','#2a75d3'], cycles:1,duration:6,scale:1,cx:0,cy:0,soft:0.1,elements:4,warp:0,grain:0.02},
 ];
 
 // Ready-made combinations of the brand palette. Order matters: first color = background, last = core or rim light.
@@ -699,68 +701,50 @@ void main(){
     v=mix(v,v*v*(3.-2.*v),0.6);
     c=rampL(v*fall);
   } else if(uStyle==14){
-    // stack: thin ellipses stacked at bottom rise up, spread apart, and fold back
+    // stack: steady stack of thin outline ellipses, centered, gentle breathing
     float t=fract(uPhase*uCycles); float a=TAU*t;
     float px=1./min(uRes.x,uRes.y);
-    float hf=0.5*uRes.y/min(uRes.x,uRes.y);
     vec2 q=p-uCenter;
     float lw=max(0.0014,0.8*px), e=max(1.2*px,0.0008)+uSoft*0.03;
-    // rise: starts at bottom, rises to center, falls back
-    float rise=sin(PI*t); rise=rise*rise;
-    float baseY=-hf+0.08*uScale;
-    float cy=baseY+rise*(hf+0.1*uScale);
-    // spread: how far apart the ellipses are vertically
-    float spread=0.025*uScale+rise*0.19*uScale;
-    float ra=0.5*uScale;
-    vec3 lc=uCol[min(1,uN-1)]; // solid line color, no gradient
+    float spread=0.06*uScale;
+    float ra=0.45*uScale;
+    vec3 lc=uCol[min(1,uN-1)];
     c=uCol[0];
     for(int k=0;k<12;k++){
       if(float(k)>=uElems) break;
-      float yk=cy+(float(k)-(uElems-1.)*0.5)*spread;
-      float rb=ra*(0.22+0.1*rise+0.04*sin(a+float(k)*0.9));
+      float yk=(float(k)-(uElems-1.)*0.5)*spread;
+      // gentle breathing: each ellipse height pulses slightly, staggered
+      float breath=0.02*sin(a+float(k)*1.1);
+      float rb=ra*(0.18+breath);
       float d=sdEll(q-vec2(0.,yk),vec2(ra,rb));
       c=mix(c,lc,0.22*uSoft*exp(-abs(d)/(0.015+uSoft*0.06)));
       c=mix(c,lc,lineA(d,lw,e));
     }
   } else if(uStyle==15){
-    // nest: central circle appears first, outer circle expands as inner ones emerge
-    float t=fract(uPhase*uCycles);
+    // nest: circles spinning around a fixed central circle
+    float t=fract(uPhase*uCycles); float a=TAU*t;
     float px=1./min(uRes.x,uRes.y);
     vec2 q=p-uCenter;
     float lw=max(0.0014,0.8*px), e=max(1.2*px,0.0008)+uSoft*0.03;
-    float n=max(uElems,2.); float R=0.42*uScale; float r=R/n;
-    // phase 0→0.2: central circle appears
-    // phase 0.2→0.5: outer circle expands, inner circles appear
-    // phase 0.5→0.8: chain rotates
-    // phase 0.8→1.0: everything contracts back
-    float appear=smoothstep(0.,0.15,t);
-    float expand=smoothstep(0.12,0.45,t)*(1.-smoothstep(0.75,0.98,t));
-    float ang=0.85+PI*smoothstep(0.3,0.75,t);
-    vec2 dir=vec2(cos(ang),sin(ang));
-    vec3 lc=uCol[min(1,uN-1)]; // solid line color, no gradient
+    float n=max(uElems,2.);
+    float rCenter=0.12*uScale;
+    float rOrbit=0.08*uScale;
+    float orbitDist=0.22*uScale;
+    vec3 lc=uCol[min(1,uN-1)];
     c=uCol[0];
-    // outer circle: expands from center
-    float Rcur=mix(r,R,expand);
-    float d0=length(q)-Rcur;
-    float outerA=smoothstep(0.1,0.3,t)*(1.-smoothstep(0.82,0.98,t));
-    c=mix(c,lc,outerA*0.22*uSoft*exp(-abs(d0)/(0.015+uSoft*0.06)));
-    c=mix(c,lc,outerA*lineA(d0,lw,e));
-    // inner circles: appear one by one
+    // central circle: fixed
+    float dc=length(q)-rCenter;
+    c=mix(c,lc,0.22*uSoft*exp(-abs(dc)/(0.015+uSoft*0.06)));
+    c=mix(c,lc,lineA(dc,lw,e));
+    // orbiting circles: evenly spaced, rotating around center
     for(int k=0;k<12;k++){
       if(float(k)>=n) break;
-      float delay=0.08+0.08*float(k);
-      float ia=smoothstep(delay,delay+0.15,t)*(1.-smoothstep(0.78,0.95,t));
-      float rk=r*expand;
-      vec2 ck=dir*(-Rcur+rk*(2.*float(k)+1.));
-      float d=length(q-ck)-rk;
-      c=mix(c,lc,ia*0.22*uSoft*exp(-abs(d)/(0.015+uSoft*0.06)));
-      c=mix(c,lc,ia*lineA(d,lw,e));
+      float ang=a+TAU*float(k)/n;
+      vec2 ck=vec2(cos(ang),sin(ang))*orbitDist;
+      float d=length(q-ck)-rOrbit;
+      c=mix(c,lc,0.22*uSoft*exp(-abs(d)/(0.015+uSoft*0.06)));
+      c=mix(c,lc,lineA(d,lw,e));
     }
-    // central circle: visible throughout
-    float cr=r*mix(0.5,1.,expand);
-    float dc=length(q)-cr;
-    c=mix(c,lc,appear*0.22*uSoft*exp(-abs(dc)/(0.015+uSoft*0.06)));
-    c=mix(c,lc,appear*lineA(dc,lw,e));
   } else if(uStyle==16){
     // ripple: concentric rings expand from center, born small and fading at the edge
     float t=fract(uPhase*uCycles);
@@ -863,7 +847,7 @@ void main(){
     float vb=0.05*smoothstep(-0.6,0.8,q.y);
     v=clamp(v+vb,0.,1.);
     c=rampL(v);
-  } else {
+  } else if(uStyle==20){
     // halo: soft domes with a glowing rim rise through the frame, one new dome for each one that leaves
     float t=fract(uPhase*uCycles);
     vec2 q=p-uCenter;
@@ -885,6 +869,29 @@ void main(){
       v=mix(v,0.99,min(glow*1.2,1.)*al*(0.92+0.08*sin(TAU*t)));
     }
     c=rampL(clamp(v,0.,1.));
+  } else {
+    // revolve: same-sized circles revolving around a shared center
+    float t=fract(uPhase*uCycles); float a=TAU*t;
+    float px=1./min(uRes.x,uRes.y);
+    vec2 q=p-uCenter;
+    float lw=max(0.0014,0.8*px), e=max(1.2*px,0.0008)+uSoft*0.03;
+    float n=max(uElems,2.);
+    float R=0.28*uScale;
+    float orbitR=0.18*uScale;
+    vec3 lc=uCol[min(1,uN-1)];
+    c=uCol[0];
+    for(int k=0;k<12;k++){
+      if(float(k)>=n) break;
+      // each circle orbits at a different phase and slightly different speed
+      float phase=a+TAU*float(k)/n;
+      // add a secondary wobble so circles cluster and spread
+      float wobble=0.4*sin(a*0.5+float(k)*1.7)+0.2*sin(a*0.3+float(k)*2.3);
+      float dist=orbitR*(1.+wobble*0.5);
+      vec2 ck=vec2(cos(phase),sin(phase))*dist;
+      float d=length(q-ck)-R;
+      c=mix(c,lc,0.22*uSoft*exp(-abs(d)/(0.015+uSoft*0.06)));
+      c=mix(c,lc,lineA(d,lw,e));
+    }
   }
   c.x+=edge*uRefract*0.06;
   vec3 s=lin2srgb(oklab2lin(c));
