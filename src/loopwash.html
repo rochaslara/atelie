@@ -322,7 +322,7 @@ const normHex = h => { h=h.trim(); if(!h.startsWith('#')) h='#'+h; if(h.length==
 /* ---------- Styles & presets ---------- */
 const STYLES = [
   {id:'linear', label:'Linear', ctl:['angle','warp','mirror'], hint:'Colors run across the frame at the chosen angle and scroll along it.', roles:null},
-  {id:'radial', label:'Radial', ctl:['center','warp','mirror'], hint:'Rings pulse outward from the center point. Move the center off-frame for a sunrise glow.', roles:null},
+  {id:'radial', label:'Radial', ctl:['center','warp','mirror','elements'], hint:'Rings pulse outward from the center point. Elements sets how many rings are visible. Move the center off-frame for a sunrise glow.', roles:null, start:{elements:3}},
   {id:'conic', label:'Conic', ctl:['center','warp','mirror'], hint:'Colors sweep around the center like a dial. Distortion twists it into a spiral.', roles:null},
   {id:'fluid', label:'Fluid', ctl:['angle','warp'], hint:'An organic, marbled field that folds through your colors.', roles:null},
   {id:'waves', label:'Waves', ctl:['angle','warp','mirror'], hint:'Layered undulating bands, good for aurora and sea looks.', roles:null},
@@ -523,7 +523,7 @@ void main(){
     c=band(dot(q,dir)/uScale*0.8+0.5-sh);
   } else if(uStyle==1){
     vec2 q=warpP(p-uCenter,phc);
-    c=band(length(q)/uScale*1.2-sh);
+    c=band(length(q)/uScale*uElems*0.4-sh);
   } else if(uStyle==2){
     vec2 q=warpP(p-uCenter,phc);
     float a=atan(q.y,q.x)/TAU;
